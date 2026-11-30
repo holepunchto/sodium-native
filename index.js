@@ -1,6 +1,5 @@
 const assert = require('assert')
 const binding = require('./binding')
-const { isNode } = require('which-runtime')
 
 const OPTIONAL = Buffer.from(new ArrayBuffer(0))
 
@@ -708,20 +707,8 @@ exports.crypto_generichash = function (output, input, key) {
 exports.crypto_generichash_batch = function (output, batch, key) {
   assert(ArrayBuffer.isView(output), 'output must be a typed array')
 
-  if (isNode || batch.length < 4) {
-    const res = binding.crypto_generichash_batch(output, batch, !!key, key || OPTIONAL)
-    if (res !== 0) throw new Error('status: ' + res)
-  } else {
-    const state = Buffer.alloc(binding.crypto_generichash_STATEBYTES)
-
-    exports.crypto_generichash_init(state, key, output.byteLength)
-
-    for (const buf of batch) {
-      exports.crypto_generichash_update(state, buf)
-    }
-
-    exports.crypto_generichash_final(state, output)
-  }
+  const res = binding.crypto_generichash_batch(output, batch, !!key, key || OPTIONAL)
+  if (res !== 0) throw new Error('status: ' + res)
 }
 
 exports.crypto_generichash_keygen = function (key) {
