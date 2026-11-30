@@ -44,8 +44,7 @@
   "homepage": "https://github.com/holepunchto/sodium-native",
   "dependencies": {
     "bare-assert": "^1.2.0",
-    "require-addon": "^1.1.0",
-    "which-runtime": "^1.2.1"
+    "require-addon": "^1.1.0"
   },
   "devDependencies": {
     "brittle": "^3.16.2",
@@ -54,6 +53,7 @@
     "cmake-napi": "^1.5.0",
     "lunte": "^1.8.6",
     "prettier": "^3.6.2",
-    "prettier-config-holepunch": "^2.0.0"
+    "prettier-config-holepunch": "^2.0.0",
+    "which-runtime": "^1.2.1"
   }
 }
