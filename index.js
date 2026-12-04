@@ -2615,6 +2615,132 @@ exports.crypto_aead_xchacha20poly1305_ietf_decrypt_detached = function (
   if (res !== 0) throw new Error('could not verify data')
 }
 
+exports.crypto_aead_aegis256_keygen = function (k) {
+  assert(ArrayBuffer.isView(k), 'k must be a typed array')
+  assert(
+    k.byteLength === binding.crypto_aead_aegis256_KEYBYTES,
+    "k must be 'crypto_aead_aegis256_KEYBYTES' bytes"
+  )
+
+  binding.crypto_aead_aegis256_keygen(k)
+}
+
+exports.crypto_aead_aegis256_encrypt = function (c, m, ad, nsec, npub, k) {
+  if (!ad) ad = undefined
+
+  assert(nsec === null, 'nsec must always be set to null')
+  assert(ArrayBuffer.isView(c), 'c must be a typed array')
+  assert(ArrayBuffer.isView(m), 'm must be a typed array')
+  assert(
+    c.byteLength === m.byteLength + binding.crypto_aead_aegis256_ABYTES,
+    "c must be 'm.byteLength + crypto_aead_aegis256_ABYTES' bytes"
+  )
+  assert(c.byteLength <= 0xffffffff, 'c.byteLength must be a 32bit integer')
+  assert(ArrayBuffer.isView(npub), 'npub must be a typed array')
+  assert(
+    npub.byteLength === binding.crypto_aead_aegis256_NPUBBYTES,
+    "npub must be 'crypto_aead_aegis256_NPUBBYTES' bytes"
+  )
+  assert(ArrayBuffer.isView(k), 'k must be a typed array')
+  assert(
+    k.byteLength === binding.crypto_aead_aegis256_KEYBYTES,
+    "k must be 'crypto_aead_aegis256_KEYBYTES' bytes"
+  )
+
+  const res = binding.crypto_aead_aegis256_encrypt(c, m, ad, npub, k)
+
+  if (res < 0) throw new Error('could not encrypt data')
+
+  return res
+}
+
+exports.crypto_aead_aegis256_decrypt = function (m, nsec, c, ad, npub, k) {
+  if (!ad) ad = undefined
+
+  assert(nsec === null, 'nsec must always be set to null')
+  assert(ArrayBuffer.isView(m), 'm must be a typed array')
+  assert(ArrayBuffer.isView(c), 'c must be a typed array')
+  assert(
+    m.byteLength === c.byteLength - binding.crypto_aead_aegis256_ABYTES,
+    "m must be 'c.byteLength - crypto_aead_aegis256_ABYTES' bytes"
+  )
+  assert(m.byteLength <= 0xffffffff, 'm.byteLength must be a 32bit integer')
+  assert(ArrayBuffer.isView(npub), 'npub must be a typed array')
+  assert(
+    npub.byteLength === binding.crypto_aead_aegis256_NPUBBYTES,
+    "npub must be 'crypto_aead_aegis256_NPUBBYTES' bytes"
+  )
+  assert(ArrayBuffer.isView(k), 'k must be a typed array')
+  assert(
+    k.byteLength === binding.crypto_aead_aegis256_KEYBYTES,
+    "k must be 'crypto_aead_aegis256_KEYBYTES' bytes"
+  )
+
+  const res = binding.crypto_aead_aegis256_decrypt(m, c, ad, npub, k)
+
+  if (res < 0) throw new Error('could not verify data')
+
+  return res
+}
+
+exports.crypto_aead_aegis256_encrypt_detached = function (c, mac, m, ad, nsec, npub, k) {
+  if (!ad) ad = undefined
+
+  assert(nsec === null, 'nsec must always be set to null')
+  assert(ArrayBuffer.isView(c), 'c must be a typed array')
+  assert(ArrayBuffer.isView(m), 'm must be a typed array')
+  assert(c.byteLength === m.byteLength, "c must be 'm.byteLength' bytes")
+  assert(ArrayBuffer.isView(mac), 'mac must be a typed array')
+  assert(
+    mac.byteLength === binding.crypto_aead_aegis256_ABYTES,
+    "mac must be 'crypto_aead_aegis256_ABYTES' bytes"
+  )
+  assert(ArrayBuffer.isView(npub), 'npub must be a typed array')
+  assert(
+    npub.byteLength === binding.crypto_aead_aegis256_NPUBBYTES,
+    "npub must be 'crypto_aead_aegis256_NPUBBYTES' bytes"
+  )
+  assert(ArrayBuffer.isView(k), 'k must be a typed array')
+  assert(
+    k.byteLength === binding.crypto_aead_aegis256_KEYBYTES,
+    "k must be 'crypto_aead_aegis256_KEYBYTES' bytes"
+  )
+
+  const res = binding.crypto_aead_aegis256_encrypt_detached(c, mac, m, ad, npub, k)
+
+  if (res < 0) throw new Error('could not encrypt data')
+
+  return res
+}
+
+exports.crypto_aead_aegis256_decrypt_detached = function (m, nsec, c, mac, ad, npub, k) {
+  if (!ad) ad = undefined
+
+  assert(nsec === null, 'nsec must always be set to null')
+  assert(ArrayBuffer.isView(m), 'm must be a typed array')
+  assert(ArrayBuffer.isView(c), 'c must be a typed array')
+  assert(m.byteLength === c.byteLength, "m must be 'c.byteLength' bytes")
+  assert(ArrayBuffer.isView(mac), 'mac must be a typed array')
+  assert(
+    mac.byteLength === binding.crypto_aead_aegis256_ABYTES,
+    "mac must be 'crypto_aead_aegis256_ABYTES' bytes"
+  )
+  assert(ArrayBuffer.isView(npub), 'npub must be a typed array')
+  assert(
+    npub.byteLength === binding.crypto_aead_aegis256_NPUBBYTES,
+    "npub must be 'crypto_aead_aegis256_NPUBBYTES' bytes"
+  )
+  assert(ArrayBuffer.isView(k), 'k must be a typed array')
+  assert(
+    k.byteLength === binding.crypto_aead_aegis256_KEYBYTES,
+    "k must be 'crypto_aead_aegis256_KEYBYTES' bytes"
+  )
+
+  const res = binding.crypto_aead_aegis256_decrypt_detached(m, c, mac, ad, npub, k)
+
+  if (res !== 0) throw new Error('could not verify data')
+}
+
 exports.crypto_aead_chacha20poly1305_ietf_keygen = function (k) {
   assert(ArrayBuffer.isView(k), 'k must be a typed array')
   assert(
