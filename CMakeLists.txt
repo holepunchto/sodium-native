@@ -9,7 +9,7 @@ set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 project(sodium_native C ASM CXX)
 
 fetch_package("github:holepunchto/libnapish#8cbfe78")
-fetch_package("github:jedisct1/libsodium#79a59b7" SOURCE_DIR sodium)
+fetch_package("github:jedisct1/libsodium#05de1ce" SOURCE_DIR sodium)
 
 fetch_package("github:holepunchto/libjstl#1890183")
 
