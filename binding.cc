@@ -1839,6 +1839,175 @@ sn_crypto_aead_xchacha20poly1305_ietf_decrypt_detached(
 }
 
 static inline void
+sn_crypto_aead_aegis256_keygen(
+  js_env_t *,
+  js_receiver_t,
+  js_typedarray_span_t<> k
+) {
+  assert(k.size_bytes() == crypto_aead_aegis256_KEYBYTES);
+
+  crypto_aead_aegis256_keygen(k.data());
+}
+
+static inline int64_t
+sn_crypto_aead_aegis256_encrypt(
+  js_env_t *,
+  js_receiver_t,
+  js_typedarray_span_t<> c,
+  js_typedarray_span_t<> m,
+  std::optional<js_typedarray_span_t<>> ad,
+  js_typedarray_span_t<> npub,
+  js_typedarray_span_t<> k
+) {
+  assert(c.size_bytes() == m.size_bytes() + crypto_aead_aegis256_ABYTES);
+  assert(c.size_bytes() <= 0xffffffff);
+  assert(npub.size_bytes() == crypto_aead_aegis256_NPUBBYTES);
+  assert(k.size_bytes() == crypto_aead_aegis256_KEYBYTES);
+
+  uint8_t *ad_data = nullptr;
+  size_t ad_size = 0;
+  if (ad) {
+    ad_data = ad->data();
+    ad_size = ad->size_bytes();
+  }
+
+  unsigned long long clen = 0;
+  int status = crypto_aead_aegis256_encrypt(
+    c.data(),
+    &clen,
+    m.data(),
+    m.size_bytes(),
+    ad_data,
+    ad_size,
+    nullptr,
+    npub.data(),
+    k.data()
+  );
+
+  if (status < 0) return status;
+
+  return clen;
+}
+
+static inline int64_t
+sn_crypto_aead_aegis256_decrypt(
+  js_env_t *,
+  js_receiver_t,
+  js_typedarray_span_t<> m,
+  js_typedarray_span_t<> c,
+  std::optional<js_typedarray_span_t<>> ad,
+  js_typedarray_span_t<> npub,
+  js_typedarray_span_t<> k
+) {
+  assert(m.size_bytes() == c.size_bytes() - crypto_aead_aegis256_ABYTES);
+  assert(m.size_bytes() <= 0xffffffff);
+  assert(npub.size_bytes() == crypto_aead_aegis256_NPUBBYTES);
+  assert(k.size_bytes() == crypto_aead_aegis256_KEYBYTES);
+
+  uint8_t *ad_data = nullptr;
+  size_t ad_size = 0;
+  if (ad) {
+    ad_data = ad->data();
+    ad_size = ad->size_bytes();
+  }
+
+  unsigned long long mlen = 0;
+  int status = crypto_aead_aegis256_decrypt(
+    m.data(),
+    &mlen,
+    nullptr,
+    c.data(),
+    c.size_bytes(),
+    ad_data,
+    ad_size,
+    npub.data(),
+    k.data()
+  );
+
+  if (status < 0) return status;
+
+  return mlen;
+}
+
+static inline int64_t
+sn_crypto_aead_aegis256_encrypt_detached(
+  js_env_t *,
+  js_receiver_t,
+  js_typedarray_span_t<> c,
+  js_typedarray_span_t<> mac,
+  js_typedarray_span_t<> m,
+  std::optional<js_typedarray_span_t<>> ad,
+  js_typedarray_span_t<> npub,
+  js_typedarray_span_t<> k
+) {
+  assert(c.size_bytes() == m.size_bytes());
+  assert(mac.size_bytes() == crypto_aead_aegis256_ABYTES);
+  assert(npub.size_bytes() == crypto_aead_aegis256_NPUBBYTES);
+  assert(k.size_bytes() == crypto_aead_aegis256_KEYBYTES);
+
+  uint8_t *ad_data = nullptr;
+  size_t ad_size = 0;
+  if (ad) {
+    ad_data = ad->data();
+    ad_size = ad->size_bytes();
+  }
+
+  unsigned long long maclen = 0;
+  int status = crypto_aead_aegis256_encrypt_detached(
+    c.data(),
+    mac.data(),
+    &maclen,
+    m.data(),
+    m.size_bytes(),
+    ad_data,
+    ad_size,
+    nullptr,
+    npub.data(),
+    k.data()
+  );
+
+  if (status < 0) return status;
+
+  return maclen;
+}
+
+static inline int
+sn_crypto_aead_aegis256_decrypt_detached(
+  js_env_t *,
+  js_receiver_t,
+  js_typedarray_span_t<> m,
+  js_typedarray_span_t<> c,
+  js_typedarray_span_t<> mac,
+  std::optional<js_typedarray_span_t<>> ad,
+  js_typedarray_span_t<> npub,
+  js_typedarray_span_t<> k
+) {
+  assert(m.size_bytes() == c.size_bytes());
+  assert(mac.size_bytes() == crypto_aead_aegis256_ABYTES);
+  assert(npub.size_bytes() == crypto_aead_aegis256_NPUBBYTES);
+  assert(k.size_bytes() == crypto_aead_aegis256_KEYBYTES);
+
+  uint8_t *ad_data = nullptr;
+  size_t ad_size = 0;
+  if (ad) {
+    ad_data = ad->data();
+    ad_size = ad->size_bytes();
+  }
+
+  return crypto_aead_aegis256_decrypt_detached(
+    m.data(),
+    nullptr,
+    c.data(),
+    c.size_bytes(),
+    mac.data(),
+    ad_data,
+    ad_size,
+    npub.data(),
+    k.data()
+  );
+}
+
+static inline void
 sn_crypto_aead_chacha20poly1305_ietf_keygen(
   js_env_t *,
   js_receiver_t,
@@ -3742,6 +3911,17 @@ sodium_native_exports(js_env_t *env, js_value_t *exports) {
   V_UINT32("crypto_aead_xchacha20poly1305_ietf_NPUBBYTES", crypto_aead_xchacha20poly1305_ietf_NPUBBYTES);
   V_UINT32("crypto_aead_xchacha20poly1305_ietf_NSECBYTES", crypto_aead_xchacha20poly1305_ietf_NSECBYTES);
   V_UINT64("crypto_aead_xchacha20poly1305_ietf_MESSAGEBYTES_MAX", crypto_aead_xchacha20poly1305_ietf_MESSAGEBYTES_MAX);
+
+  V_FUNCTION("crypto_aead_aegis256_keygen", sn_crypto_aead_aegis256_keygen);
+  V_FUNCTION("crypto_aead_aegis256_encrypt", sn_crypto_aead_aegis256_encrypt);
+  V_FUNCTION("crypto_aead_aegis256_decrypt", sn_crypto_aead_aegis256_decrypt);
+  V_FUNCTION("crypto_aead_aegis256_encrypt_detached", sn_crypto_aead_aegis256_encrypt_detached);
+  V_FUNCTION("crypto_aead_aegis256_decrypt_detached", sn_crypto_aead_aegis256_decrypt_detached);
+  V_UINT32("crypto_aead_aegis256_ABYTES", crypto_aead_aegis256_ABYTES);
+  V_UINT32("crypto_aead_aegis256_KEYBYTES", crypto_aead_aegis256_KEYBYTES);
+  V_UINT32("crypto_aead_aegis256_NPUBBYTES", crypto_aead_aegis256_NPUBBYTES);
+  V_UINT32("crypto_aead_aegis256_NSECBYTES", crypto_aead_aegis256_NSECBYTES);
+  V_UINT64("crypto_aead_aegis256_MESSAGEBYTES_MAX", crypto_aead_aegis256_MESSAGEBYTES_MAX);
 
   V_FUNCTION("crypto_aead_chacha20poly1305_ietf_keygen", sn_crypto_aead_chacha20poly1305_ietf_keygen);
   V_FUNCTION("crypto_aead_chacha20poly1305_ietf_encrypt", sn_crypto_aead_chacha20poly1305_ietf_encrypt);
