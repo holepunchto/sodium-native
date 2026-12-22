@@ -557,6 +557,54 @@ sn_crypto_box_open_easy(
 }
 
 static inline int
+sn_crypto_box_beforenm(
+  js_env_t *,
+  js_receiver_t,
+  js_typedarray_span_t<> k,
+  js_typedarray_span_t<> pk,
+  js_typedarray_span_t<> sk
+) {
+  assert(k.size_bytes() == crypto_box_BEFORENMBYTES);
+  assert(pk.size_bytes() == crypto_box_PUBLICKEYBYTES);
+  assert(sk.size_bytes() == crypto_box_SECRETKEYBYTES);
+
+  return crypto_box_beforenm(k.data(), pk.data(), sk.data());
+}
+
+static inline int
+sn_crypto_box_easy_afternm(
+  js_env_t *,
+  js_receiver_t,
+  js_typedarray_span_t<> c,
+  js_typedarray_span_t<> m,
+  js_typedarray_span_t<> n,
+  js_typedarray_span_t<> k
+) {
+  assert(c.size_bytes() == m.size_bytes() + crypto_box_MACBYTES);
+  assert(n.size_bytes() == crypto_box_NONCEBYTES);
+  assert(k.size_bytes() == crypto_box_BEFORENMBYTES);
+
+  return crypto_box_easy_afternm(c.data(), m.data(), m.size_bytes(), n.data(), k.data());
+}
+
+static inline bool
+sn_crypto_box_open_easy_afternm(
+  js_env_t *,
+  js_receiver_t,
+  js_typedarray_span_t<> m,
+  js_typedarray_span_t<> c,
+  js_typedarray_span_t<> n,
+  js_typedarray_span_t<> k
+) {
+  assert(c.size_bytes() >= crypto_box_MACBYTES);
+  assert(m.size_bytes() == c.size_bytes() - crypto_box_MACBYTES);
+  assert(n.size_bytes() == crypto_box_NONCEBYTES);
+  assert(k.size_bytes() == crypto_box_BEFORENMBYTES);
+
+  return crypto_box_open_easy_afternm(m.data(), c.data(), c.size_bytes(), n.data(), k.data()) == 0;
+}
+
+static inline int
 sn_crypto_box_detached(
   js_env_t *,
   js_receiver_t,
@@ -4156,6 +4204,9 @@ sodium_native_exports(js_env_t *env, js_value_t *exports) {
   V_FUNCTION("crypto_box_seed_keypair", sn_crypto_box_seed_keypair);
   V_FUNCTION("crypto_box_easy", sn_crypto_box_easy);
   V_FUNCTION("crypto_box_open_easy", sn_crypto_box_open_easy);
+  V_FUNCTION("crypto_box_beforenm", sn_crypto_box_beforenm);
+  V_FUNCTION("crypto_box_easy_afternm", sn_crypto_box_easy_afternm);
+  V_FUNCTION("crypto_box_open_easy_afternm", sn_crypto_box_open_easy_afternm);
   V_FUNCTION("crypto_box_detached", sn_crypto_box_detached);
   V_FUNCTION("crypto_box_open_detached", sn_crypto_box_open_detached);
   V_FUNCTION("crypto_box_seal", sn_crypto_box_seal);
@@ -4165,6 +4216,7 @@ sodium_native_exports(js_env_t *env, js_value_t *exports) {
   V_UINT32("crypto_box_PUBLICKEYBYTES", crypto_box_PUBLICKEYBYTES);
   V_UINT32("crypto_box_SECRETKEYBYTES", crypto_box_SECRETKEYBYTES);
   V_UINT32("crypto_box_NONCEBYTES", crypto_box_NONCEBYTES);
+  V_UINT32("crypto_box_BEFORENMBYTES", crypto_box_BEFORENMBYTES);
   V_UINT32("crypto_box_MACBYTES", crypto_box_MACBYTES);
   V_UINT32("crypto_box_SEALBYTES", crypto_box_SEALBYTES);
   V_STRING("crypto_box_PRIMITIVE", crypto_box_PRIMITIVE);
