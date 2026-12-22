@@ -1995,6 +1995,309 @@ exports.crypto_kx_server_session_keys = function (rx, tx, serverPk, serverSk, cl
   if (res !== 0) throw new Error('status: ' + res)
 }
 
+// crypto_kem
+
+exports.crypto_kem_keypair = function (pk, sk) {
+  assert(ArrayBuffer.isView(pk), 'pk must be a typed array')
+  assert(ArrayBuffer.isView(sk), 'sk must be a typed array')
+  assert(
+    pk.byteLength === binding.crypto_kem_PUBLICKEYBYTES,
+    "pk must be 'crypto_kem_PUBLICKEYBYTES' bytes"
+  )
+  assert(
+    sk.byteLength === binding.crypto_kem_SECRETKEYBYTES,
+    "sk must be 'crypto_kem_SECRETKEYBYTES' bytes"
+  )
+
+  const res = binding.crypto_kem_keypair(pk, sk)
+
+  if (res !== 0) throw new Error('status: ' + res)
+}
+
+exports.crypto_kem_seed_keypair = function (pk, sk, seed) {
+  assert(ArrayBuffer.isView(pk), 'pk must be a typed array')
+  assert(ArrayBuffer.isView(sk), 'sk must be a typed array')
+  assert(ArrayBuffer.isView(seed), 'seed must be a typed array')
+  assert(
+    pk.byteLength === binding.crypto_kem_PUBLICKEYBYTES,
+    "pk must be 'crypto_kem_PUBLICKEYBYTES' bytes"
+  )
+  assert(
+    sk.byteLength === binding.crypto_kem_SECRETKEYBYTES,
+    "sk must be 'crypto_kem_SECRETKEYBYTES' bytes"
+  )
+  assert(
+    seed.byteLength === binding.crypto_kem_SEEDBYTES,
+    "seed must be 'crypto_kem_SEEDBYTES' bytes"
+  )
+
+  const res = binding.crypto_kem_seed_keypair(pk, sk, seed)
+
+  if (res !== 0) throw new Error('status: ' + res)
+}
+
+exports.crypto_kem_enc = function (ct, ss, pk) {
+  assert(ArrayBuffer.isView(ct), 'ct must be a typed array')
+  assert(ArrayBuffer.isView(ss), 'ss must be a typed array')
+  assert(ArrayBuffer.isView(pk), 'pk must be a typed array')
+  assert(
+    ct.byteLength === binding.crypto_kem_CIPHERTEXTBYTES,
+    "ct must be 'crypto_kem_CIPHERTEXTBYTES' bytes"
+  )
+  assert(
+    ss.byteLength === binding.crypto_kem_SHAREDSECRETBYTES,
+    "ss must be 'crypto_kem_SHAREDSECRETBYTES' bytes"
+  )
+  assert(
+    pk.byteLength === binding.crypto_kem_PUBLICKEYBYTES,
+    "pk must be 'crypto_kem_PUBLICKEYBYTES' bytes"
+  )
+
+  const res = binding.crypto_kem_enc(ct, ss, pk)
+
+  if (res !== 0) throw new Error('status: ' + res)
+}
+
+exports.crypto_kem_dec = function (ss, ct, sk) {
+  assert(ArrayBuffer.isView(ss), 'ss must be a typed array')
+  assert(ArrayBuffer.isView(ct), 'ct must be a typed array')
+  assert(ArrayBuffer.isView(sk), 'sk must be a typed array')
+  assert(
+    ss.byteLength === binding.crypto_kem_SHAREDSECRETBYTES,
+    "ss must be 'crypto_kem_SHAREDSECRETBYTES' bytes"
+  )
+  assert(
+    ct.byteLength === binding.crypto_kem_CIPHERTEXTBYTES,
+    "ct must be 'crypto_kem_CIPHERTEXTBYTES' bytes"
+  )
+  assert(
+    sk.byteLength === binding.crypto_kem_SECRETKEYBYTES,
+    "sk must be 'crypto_kem_SECRETKEYBYTES' bytes"
+  )
+
+  const res = binding.crypto_kem_dec(ss, ct, sk)
+
+  if (res !== 0) throw new Error('status: ' + res)
+}
+
+// crypto_kem_xwing
+
+exports.crypto_kem_xwing_keypair = function (pk, sk) {
+  assert(ArrayBuffer.isView(pk), 'pk must be a typed array')
+  assert(ArrayBuffer.isView(sk), 'sk must be a typed array')
+  assert(
+    pk.byteLength === binding.crypto_kem_xwing_PUBLICKEYBYTES,
+    "pk must be 'crypto_kem_xwing_PUBLICKEYBYTES' bytes"
+  )
+  assert(
+    sk.byteLength === binding.crypto_kem_xwing_SECRETKEYBYTES,
+    "sk must be 'crypto_kem_xwing_SECRETKEYBYTES' bytes"
+  )
+
+  const res = binding.crypto_kem_xwing_keypair(pk, sk)
+
+  if (res !== 0) throw new Error('status: ' + res)
+}
+
+exports.crypto_kem_xwing_seed_keypair = function (pk, sk, seed) {
+  assert(ArrayBuffer.isView(pk), 'pk must be a typed array')
+  assert(ArrayBuffer.isView(sk), 'sk must be a typed array')
+  assert(ArrayBuffer.isView(seed), 'seed must be a typed array')
+  assert(
+    pk.byteLength === binding.crypto_kem_xwing_PUBLICKEYBYTES,
+    "pk must be 'crypto_kem_xwing_PUBLICKEYBYTES' bytes"
+  )
+  assert(
+    sk.byteLength === binding.crypto_kem_xwing_SECRETKEYBYTES,
+    "sk must be 'crypto_kem_xwing_SECRETKEYBYTES' bytes"
+  )
+  assert(
+    seed.byteLength === binding.crypto_kem_xwing_SEEDBYTES,
+    "seed must be 'crypto_kem_xwing_SEEDBYTES' bytes"
+  )
+
+  const res = binding.crypto_kem_xwing_seed_keypair(pk, sk, seed)
+
+  if (res !== 0) throw new Error('status: ' + res)
+}
+
+exports.crypto_kem_xwing_enc = function (ct, ss, pk) {
+  assert(ArrayBuffer.isView(ct), 'ct must be a typed array')
+  assert(ArrayBuffer.isView(ss), 'ss must be a typed array')
+  assert(ArrayBuffer.isView(pk), 'pk must be a typed array')
+  assert(
+    ct.byteLength === binding.crypto_kem_xwing_CIPHERTEXTBYTES,
+    "ct must be 'crypto_kem_xwing_CIPHERTEXTBYTES' bytes"
+  )
+  assert(
+    ss.byteLength === binding.crypto_kem_xwing_SHAREDSECRETBYTES,
+    "ss must be 'crypto_kem_xwing_SHAREDSECRETBYTES' bytes"
+  )
+  assert(
+    pk.byteLength === binding.crypto_kem_xwing_PUBLICKEYBYTES,
+    "pk must be 'crypto_kem_xwing_PUBLICKEYBYTES' bytes"
+  )
+
+  const res = binding.crypto_kem_xwing_enc(ct, ss, pk)
+
+  if (res !== 0) throw new Error('status: ' + res)
+}
+
+exports.crypto_kem_xwing_enc_deterministic = function (ct, ss, pk, seed) {
+  assert(ArrayBuffer.isView(ct), 'ct must be a typed array')
+  assert(ArrayBuffer.isView(ss), 'ss must be a typed array')
+  assert(ArrayBuffer.isView(pk), 'pk must be a typed array')
+  assert(ArrayBuffer.isView(seed), 'seed must be a typed array')
+  assert(
+    ct.byteLength === binding.crypto_kem_xwing_CIPHERTEXTBYTES,
+    "ct must be 'crypto_kem_xwing_CIPHERTEXTBYTES' bytes"
+  )
+  assert(
+    ss.byteLength === binding.crypto_kem_xwing_SHAREDSECRETBYTES,
+    "ss must be 'crypto_kem_xwing_SHAREDSECRETBYTES' bytes"
+  )
+  assert(
+    pk.byteLength === binding.crypto_kem_xwing_PUBLICKEYBYTES,
+    "pk must be 'crypto_kem_xwing_PUBLICKEYBYTES' bytes"
+  )
+  assert(seed.byteLength === 64, 'seed must be 64 bytes')
+
+  const res = binding.crypto_kem_xwing_enc_deterministic(ct, ss, pk, seed)
+
+  if (res !== 0) throw new Error('status: ' + res)
+}
+
+exports.crypto_kem_xwing_dec = function (ss, ct, sk) {
+  assert(ArrayBuffer.isView(ss), 'ss must be a typed array')
+  assert(ArrayBuffer.isView(ct), 'ct must be a typed array')
+  assert(ArrayBuffer.isView(sk), 'sk must be a typed array')
+  assert(
+    ss.byteLength === binding.crypto_kem_xwing_SHAREDSECRETBYTES,
+    "ss must be 'crypto_kem_xwing_SHAREDSECRETBYTES' bytes"
+  )
+  assert(
+    ct.byteLength === binding.crypto_kem_xwing_CIPHERTEXTBYTES,
+    "ct must be 'crypto_kem_xwing_CIPHERTEXTBYTES' bytes"
+  )
+  assert(
+    sk.byteLength === binding.crypto_kem_xwing_SECRETKEYBYTES,
+    "sk must be 'crypto_kem_xwing_SECRETKEYBYTES' bytes"
+  )
+
+  const res = binding.crypto_kem_xwing_dec(ss, ct, sk)
+
+  if (res !== 0) throw new Error('status: ' + res)
+}
+
+// crypto_kem_mlkem768
+
+exports.crypto_kem_mlkem768_keypair = function (pk, sk) {
+  assert(ArrayBuffer.isView(pk), 'pk must be a typed array')
+  assert(ArrayBuffer.isView(sk), 'sk must be a typed array')
+  assert(
+    pk.byteLength === binding.crypto_kem_mlkem768_PUBLICKEYBYTES,
+    "pk must be 'crypto_kem_mlkem768_PUBLICKEYBYTES' bytes"
+  )
+  assert(
+    sk.byteLength === binding.crypto_kem_mlkem768_SECRETKEYBYTES,
+    "sk must be 'crypto_kem_mlkem768_SECRETKEYBYTES' bytes"
+  )
+
+  const res = binding.crypto_kem_mlkem768_keypair(pk, sk)
+
+  if (res !== 0) throw new Error('status: ' + res)
+}
+
+exports.crypto_kem_mlkem768_seed_keypair = function (pk, sk, seed) {
+  assert(ArrayBuffer.isView(pk), 'pk must be a typed array')
+  assert(ArrayBuffer.isView(sk), 'sk must be a typed array')
+  assert(ArrayBuffer.isView(seed), 'seed must be a typed array')
+  assert(
+    pk.byteLength === binding.crypto_kem_mlkem768_PUBLICKEYBYTES,
+    "pk must be 'crypto_kem_mlkem768_PUBLICKEYBYTES' bytes"
+  )
+  assert(
+    sk.byteLength === binding.crypto_kem_mlkem768_SECRETKEYBYTES,
+    "sk must be 'crypto_kem_mlkem768_SECRETKEYBYTES' bytes"
+  )
+  assert(
+    seed.byteLength === binding.crypto_kem_mlkem768_SEEDBYTES,
+    "seed must be 'crypto_kem_mlkem768_SEEDBYTES' bytes"
+  )
+
+  const res = binding.crypto_kem_mlkem768_seed_keypair(pk, sk, seed)
+
+  if (res !== 0) throw new Error('status: ' + res)
+}
+
+exports.crypto_kem_mlkem768_enc = function (ct, ss, pk) {
+  assert(ArrayBuffer.isView(ct), 'ct must be a typed array')
+  assert(ArrayBuffer.isView(ss), 'ss must be a typed array')
+  assert(ArrayBuffer.isView(pk), 'pk must be a typed array')
+  assert(
+    ct.byteLength === binding.crypto_kem_mlkem768_CIPHERTEXTBYTES,
+    "ct must be 'crypto_kem_mlkem768_CIPHERTEXTBYTES' bytes"
+  )
+  assert(
+    ss.byteLength === binding.crypto_kem_mlkem768_SHAREDSECRETBYTES,
+    "ss must be 'crypto_kem_mlkem768_SHAREDSECRETBYTES' bytes"
+  )
+  assert(
+    pk.byteLength === binding.crypto_kem_mlkem768_PUBLICKEYBYTES,
+    "pk must be 'crypto_kem_mlkem768_PUBLICKEYBYTES' bytes"
+  )
+
+  const res = binding.crypto_kem_mlkem768_enc(ct, ss, pk)
+
+  if (res !== 0) throw new Error('status: ' + res)
+}
+
+exports.crypto_kem_mlkem768_enc_deterministic = function (ct, ss, pk, seed) {
+  assert(ArrayBuffer.isView(ct), 'ct must be a typed array')
+  assert(ArrayBuffer.isView(ss), 'ss must be a typed array')
+  assert(ArrayBuffer.isView(pk), 'pk must be a typed array')
+  assert(ArrayBuffer.isView(seed), 'seed must be a typed array')
+  assert(
+    ct.byteLength === binding.crypto_kem_mlkem768_CIPHERTEXTBYTES,
+    "ct must be 'crypto_kem_mlkem768_CIPHERTEXTBYTES' bytes"
+  )
+  assert(
+    ss.byteLength === binding.crypto_kem_mlkem768_SHAREDSECRETBYTES,
+    "ss must be 'crypto_kem_mlkem768_SHAREDSECRETBYTES' bytes"
+  )
+  assert(
+    pk.byteLength === binding.crypto_kem_mlkem768_PUBLICKEYBYTES,
+    "pk must be 'crypto_kem_mlkem768_PUBLICKEYBYTES' bytes"
+  )
+  assert(seed.byteLength === 32, 'seed must be 32 bytes')
+
+  const res = binding.crypto_kem_mlkem768_enc_deterministic(ct, ss, pk, seed)
+
+  if (res !== 0) throw new Error('status: ' + res)
+}
+
+exports.crypto_kem_mlkem768_dec = function (ss, ct, sk) {
+  assert(ArrayBuffer.isView(ss), 'ss must be a typed array')
+  assert(ArrayBuffer.isView(ct), 'ct must be a typed array')
+  assert(ArrayBuffer.isView(sk), 'sk must be a typed array')
+  assert(
+    ss.byteLength === binding.crypto_kem_mlkem768_SHAREDSECRETBYTES,
+    "ss must be 'crypto_kem_mlkem768_SHAREDSECRETBYTES' bytes"
+  )
+  assert(
+    ct.byteLength === binding.crypto_kem_mlkem768_CIPHERTEXTBYTES,
+    "ct must be 'crypto_kem_mlkem768_CIPHERTEXTBYTES' bytes"
+  )
+  assert(
+    sk.byteLength === binding.crypto_kem_mlkem768_SECRETKEYBYTES,
+    "sk must be 'crypto_kem_mlkem768_SECRETKEYBYTES' bytes"
+  )
+
+  const res = binding.crypto_kem_mlkem768_dec(ss, ct, sk)
+
+  if (res !== 0) throw new Error('status: ' + res)
+}
+
 // crypto_scalarmult
 
 exports.crypto_scalarmult_base = function (q, n) {

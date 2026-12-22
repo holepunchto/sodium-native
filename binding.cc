@@ -1293,6 +1293,214 @@ sn_crypto_kx_server_session_keys(
 }
 
 static inline int
+sn_crypto_kem_keypair(
+  js_env_t *,
+  js_receiver_t,
+  js_typedarray_span_t<> pk,
+  js_typedarray_span_t<> sk
+) {
+  assert(pk.size_bytes() == crypto_kem_PUBLICKEYBYTES);
+  assert(sk.size_bytes() == crypto_kem_SECRETKEYBYTES);
+
+  return crypto_kem_keypair(pk.data(), sk.data());
+}
+
+static inline int
+sn_crypto_kem_seed_keypair(
+  js_env_t *,
+  js_receiver_t,
+  js_typedarray_span_t<> pk,
+  js_typedarray_span_t<> sk,
+  js_typedarray_span_t<> seed
+) {
+  assert(pk.size_bytes() == crypto_kem_PUBLICKEYBYTES);
+  assert(sk.size_bytes() == crypto_kem_SECRETKEYBYTES);
+  assert(seed.size_bytes() == crypto_kem_SEEDBYTES);
+
+  return crypto_kem_seed_keypair(pk.data(), sk.data(), seed.data());
+}
+
+static inline int
+sn_crypto_kem_enc(
+  js_env_t *,
+  js_receiver_t,
+  js_typedarray_span_t<> ct,
+  js_typedarray_span_t<> ss,
+  js_typedarray_span_t<> pk
+) {
+  assert(ct.size_bytes() == crypto_kem_CIPHERTEXTBYTES);
+  assert(ss.size_bytes() == crypto_kem_SHAREDSECRETBYTES);
+  assert(pk.size_bytes() == crypto_kem_PUBLICKEYBYTES);
+
+  return crypto_kem_enc(ct.data(), ss.data(), pk.data());
+}
+
+static inline int
+sn_crypto_kem_dec(
+  js_env_t *,
+  js_receiver_t,
+  js_typedarray_span_t<> ss,
+  js_typedarray_span_t<> ct,
+  js_typedarray_span_t<> sk
+) {
+  assert(ss.size_bytes() == crypto_kem_SHAREDSECRETBYTES);
+  assert(ct.size_bytes() == crypto_kem_CIPHERTEXTBYTES);
+  assert(sk.size_bytes() == crypto_kem_SECRETKEYBYTES);
+
+  return crypto_kem_dec(ss.data(), ct.data(), sk.data());
+}
+
+static inline int
+sn_crypto_kem_xwing_keypair(
+  js_env_t *,
+  js_receiver_t,
+  js_typedarray_span_t<> pk,
+  js_typedarray_span_t<> sk
+) {
+  assert(pk.size_bytes() == crypto_kem_xwing_PUBLICKEYBYTES);
+  assert(sk.size_bytes() == crypto_kem_xwing_SECRETKEYBYTES);
+
+  return crypto_kem_xwing_keypair(pk.data(), sk.data());
+}
+
+static inline int
+sn_crypto_kem_xwing_seed_keypair(
+  js_env_t *,
+  js_receiver_t,
+  js_typedarray_span_t<> pk,
+  js_typedarray_span_t<> sk,
+  js_typedarray_span_t<> seed
+) {
+  assert(pk.size_bytes() == crypto_kem_xwing_PUBLICKEYBYTES);
+  assert(sk.size_bytes() == crypto_kem_xwing_SECRETKEYBYTES);
+  assert(seed.size_bytes() == crypto_kem_xwing_SEEDBYTES);
+
+  return crypto_kem_xwing_seed_keypair(pk.data(), sk.data(), seed.data());
+}
+
+static inline int
+sn_crypto_kem_xwing_enc(
+  js_env_t *,
+  js_receiver_t,
+  js_typedarray_span_t<> ct,
+  js_typedarray_span_t<> ss,
+  js_typedarray_span_t<> pk
+) {
+  assert(ct.size_bytes() == crypto_kem_xwing_CIPHERTEXTBYTES);
+  assert(ss.size_bytes() == crypto_kem_xwing_SHAREDSECRETBYTES);
+  assert(pk.size_bytes() == crypto_kem_xwing_PUBLICKEYBYTES);
+
+  return crypto_kem_xwing_enc(ct.data(), ss.data(), pk.data());
+}
+
+static inline int
+sn_crypto_kem_xwing_enc_deterministic(
+  js_env_t *,
+  js_receiver_t,
+  js_typedarray_span_t<> ct,
+  js_typedarray_span_t<> ss,
+  js_typedarray_span_t<> pk,
+  js_typedarray_span_t<> seed
+) {
+  assert(ct.size_bytes() == crypto_kem_xwing_CIPHERTEXTBYTES);
+  assert(ss.size_bytes() == crypto_kem_xwing_SHAREDSECRETBYTES);
+  assert(pk.size_bytes() == crypto_kem_xwing_PUBLICKEYBYTES);
+  assert(seed.size_bytes() == 64);
+
+  return crypto_kem_xwing_enc_deterministic(ct.data(), ss.data(), pk.data(), seed.data());
+}
+
+static inline int
+sn_crypto_kem_xwing_dec(
+  js_env_t *,
+  js_receiver_t,
+  js_typedarray_span_t<> ss,
+  js_typedarray_span_t<> ct,
+  js_typedarray_span_t<> sk
+) {
+  assert(ss.size_bytes() == crypto_kem_xwing_SHAREDSECRETBYTES);
+  assert(ct.size_bytes() == crypto_kem_xwing_CIPHERTEXTBYTES);
+  assert(sk.size_bytes() == crypto_kem_xwing_SECRETKEYBYTES);
+
+  return crypto_kem_xwing_dec(ss.data(), ct.data(), sk.data());
+}
+
+static inline int
+sn_crypto_kem_mlkem768_keypair(
+  js_env_t *,
+  js_receiver_t,
+  js_typedarray_span_t<> pk,
+  js_typedarray_span_t<> sk
+) {
+  assert(pk.size_bytes() == crypto_kem_mlkem768_PUBLICKEYBYTES);
+  assert(sk.size_bytes() == crypto_kem_mlkem768_SECRETKEYBYTES);
+
+  return crypto_kem_mlkem768_keypair(pk.data(), sk.data());
+}
+
+static inline int
+sn_crypto_kem_mlkem768_seed_keypair(
+  js_env_t *,
+  js_receiver_t,
+  js_typedarray_span_t<> pk,
+  js_typedarray_span_t<> sk,
+  js_typedarray_span_t<> seed
+) {
+  assert(pk.size_bytes() == crypto_kem_mlkem768_PUBLICKEYBYTES);
+  assert(sk.size_bytes() == crypto_kem_mlkem768_SECRETKEYBYTES);
+  assert(seed.size_bytes() == crypto_kem_mlkem768_SEEDBYTES);
+
+  return crypto_kem_mlkem768_seed_keypair(pk.data(), sk.data(), seed.data());
+}
+
+static inline int
+sn_crypto_kem_mlkem768_enc(
+  js_env_t *,
+  js_receiver_t,
+  js_typedarray_span_t<> ct,
+  js_typedarray_span_t<> ss,
+  js_typedarray_span_t<> pk
+) {
+  assert(ct.size_bytes() == crypto_kem_mlkem768_CIPHERTEXTBYTES);
+  assert(ss.size_bytes() == crypto_kem_mlkem768_SHAREDSECRETBYTES);
+  assert(pk.size_bytes() == crypto_kem_mlkem768_PUBLICKEYBYTES);
+
+  return crypto_kem_mlkem768_enc(ct.data(), ss.data(), pk.data());
+}
+
+static inline int
+sn_crypto_kem_mlkem768_enc_deterministic(
+  js_env_t *,
+  js_receiver_t,
+  js_typedarray_span_t<> ct,
+  js_typedarray_span_t<> ss,
+  js_typedarray_span_t<> pk,
+  js_typedarray_span_t<> seed
+) {
+  assert(ct.size_bytes() == crypto_kem_mlkem768_CIPHERTEXTBYTES);
+  assert(ss.size_bytes() == crypto_kem_mlkem768_SHAREDSECRETBYTES);
+  assert(pk.size_bytes() == crypto_kem_mlkem768_PUBLICKEYBYTES);
+  assert(seed.size_bytes() == 32);
+
+  return crypto_kem_mlkem768_enc_deterministic(ct.data(), ss.data(), pk.data(), seed.data());
+}
+
+static inline int
+sn_crypto_kem_mlkem768_dec(
+  js_env_t *,
+  js_receiver_t,
+  js_typedarray_span_t<> ss,
+  js_typedarray_span_t<> ct,
+  js_typedarray_span_t<> sk
+) {
+  assert(ss.size_bytes() == crypto_kem_mlkem768_SHAREDSECRETBYTES);
+  assert(ct.size_bytes() == crypto_kem_mlkem768_CIPHERTEXTBYTES);
+  assert(sk.size_bytes() == crypto_kem_mlkem768_SECRETKEYBYTES);
+
+  return crypto_kem_mlkem768_dec(ss.data(), ct.data(), sk.data());
+}
+
+static inline int
 sn_crypto_scalarmult_base(
   js_env_t *,
   js_receiver_t,
@@ -3820,6 +4028,45 @@ sodium_native_exports(js_env_t *env, js_value_t *exports) {
   V_UINT32("crypto_kx_SEEDBYTES", crypto_kx_SEEDBYTES);
   V_UINT32("crypto_kx_SESSIONKEYBYTES", crypto_kx_SESSIONKEYBYTES);
   V_STRING("crypto_kx_PRIMITIVE", crypto_kx_PRIMITIVE);
+
+  // crypto_kem
+
+  V_FUNCTION("crypto_kem_keypair", sn_crypto_kem_keypair);
+  V_FUNCTION("crypto_kem_seed_keypair", sn_crypto_kem_seed_keypair);
+  V_FUNCTION("crypto_kem_enc", sn_crypto_kem_enc);
+  V_FUNCTION("crypto_kem_dec", sn_crypto_kem_dec);
+  V_UINT32("crypto_kem_PUBLICKEYBYTES", crypto_kem_PUBLICKEYBYTES);
+  V_UINT32("crypto_kem_SECRETKEYBYTES", crypto_kem_SECRETKEYBYTES);
+  V_UINT32("crypto_kem_CIPHERTEXTBYTES", crypto_kem_CIPHERTEXTBYTES);
+  V_UINT32("crypto_kem_SHAREDSECRETBYTES", crypto_kem_SHAREDSECRETBYTES);
+  V_UINT32("crypto_kem_SEEDBYTES", crypto_kem_SEEDBYTES);
+  V_STRING("crypto_kem_PRIMITIVE", crypto_kem_PRIMITIVE);
+
+  // crypto_kem_xwing
+
+  V_FUNCTION("crypto_kem_xwing_keypair", sn_crypto_kem_xwing_keypair);
+  V_FUNCTION("crypto_kem_xwing_seed_keypair", sn_crypto_kem_xwing_seed_keypair);
+  V_FUNCTION("crypto_kem_xwing_enc", sn_crypto_kem_xwing_enc);
+  V_FUNCTION("crypto_kem_xwing_enc_deterministic", sn_crypto_kem_xwing_enc_deterministic);
+  V_FUNCTION("crypto_kem_xwing_dec", sn_crypto_kem_xwing_dec);
+  V_UINT32("crypto_kem_xwing_PUBLICKEYBYTES", crypto_kem_xwing_PUBLICKEYBYTES);
+  V_UINT32("crypto_kem_xwing_SECRETKEYBYTES", crypto_kem_xwing_SECRETKEYBYTES);
+  V_UINT32("crypto_kem_xwing_CIPHERTEXTBYTES", crypto_kem_xwing_CIPHERTEXTBYTES);
+  V_UINT32("crypto_kem_xwing_SHAREDSECRETBYTES", crypto_kem_xwing_SHAREDSECRETBYTES);
+  V_UINT32("crypto_kem_xwing_SEEDBYTES", crypto_kem_xwing_SEEDBYTES);
+
+  // crypto_kem_mlkem768
+
+  V_FUNCTION("crypto_kem_mlkem768_keypair", sn_crypto_kem_mlkem768_keypair);
+  V_FUNCTION("crypto_kem_mlkem768_seed_keypair", sn_crypto_kem_mlkem768_seed_keypair);
+  V_FUNCTION("crypto_kem_mlkem768_enc", sn_crypto_kem_mlkem768_enc);
+  V_FUNCTION("crypto_kem_mlkem768_enc_deterministic", sn_crypto_kem_mlkem768_enc_deterministic);
+  V_FUNCTION("crypto_kem_mlkem768_dec", sn_crypto_kem_mlkem768_dec);
+  V_UINT32("crypto_kem_mlkem768_PUBLICKEYBYTES", crypto_kem_mlkem768_PUBLICKEYBYTES);
+  V_UINT32("crypto_kem_mlkem768_SECRETKEYBYTES", crypto_kem_mlkem768_SECRETKEYBYTES);
+  V_UINT32("crypto_kem_mlkem768_CIPHERTEXTBYTES", crypto_kem_mlkem768_CIPHERTEXTBYTES);
+  V_UINT32("crypto_kem_mlkem768_SHAREDSECRETBYTES", crypto_kem_mlkem768_SHAREDSECRETBYTES);
+  V_UINT32("crypto_kem_mlkem768_SEEDBYTES", crypto_kem_mlkem768_SEEDBYTES);
 
   // crypto_generichash
 
