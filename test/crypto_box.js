@@ -683,3 +683,142 @@ test('crypto_box_easy2', (t) => {
 
   t.end()
 })
+
+test('crypto_box_beforenm', function (t) {
+  const alicesk = Buffer.from(
+    '77076d0a7318a57d3c16c17251b26645df4c2f87ebc0992ab177fba51db92c2a',
+    'hex'
+  )
+  const bobpk = Buffer.from(
+    'de9edb7d7b7dc1b4d35b61c2ece435373f8343c85b78674dadfc7e146f882b4f',
+    'hex'
+  )
+  const k = Buffer.alloc(sodium.crypto_box_BEFORENMBYTES)
+
+  t.exception.all(function () {
+    sodium.crypto_box_beforenm()
+  }, 'should validate input')
+
+  t.exception.all(function () {
+    sodium.crypto_box_beforenm(Buffer.alloc(k.length - 1), bobpk, alicesk)
+  }, 'should throw on bad k size')
+
+  t.exception.all(function () {
+    sodium.crypto_box_beforenm(k, Buffer.alloc(bobpk.length - 1), alicesk)
+  }, 'should throw on bad pk size')
+
+  t.exception.all(function () {
+    sodium.crypto_box_beforenm(k, bobpk, Buffer.alloc(alicesk.length - 1))
+  }, 'should throw on bad sk size')
+
+  sodium.crypto_box_beforenm(k, bobpk, alicesk)
+
+  t.is(
+    k.toString('hex'),
+    '1b27556473e985d462cd51197a9a46c76009549eac6474f206c4ee0844f68389',
+    'known shared key'
+  )
+
+  const pk1 = Buffer.alloc(sodium.crypto_box_PUBLICKEYBYTES)
+  const sk1 = Buffer.alloc(sodium.crypto_box_SECRETKEYBYTES)
+  const pk2 = Buffer.alloc(sodium.crypto_box_PUBLICKEYBYTES)
+  const sk2 = Buffer.alloc(sodium.crypto_box_SECRETKEYBYTES)
+  const k1 = Buffer.alloc(sodium.crypto_box_BEFORENMBYTES)
+  const k2 = Buffer.alloc(sodium.crypto_box_BEFORENMBYTES)
+
+  sodium.crypto_box_keypair(pk1, sk1)
+  sodium.crypto_box_keypair(pk2, sk2)
+  sodium.crypto_box_beforenm(k1, pk2, sk1)
+  sodium.crypto_box_beforenm(k2, pk1, sk2)
+
+  t.alike(k1, k2, 'both sides get the same key')
+
+  t.exception.all(function () {
+    sodium.crypto_box_beforenm(k, Buffer.alloc(sodium.crypto_box_PUBLICKEYBYTES), sk1)
+  }, 'should throw on low order pk')
+})
+
+test('crypto_box_easy_afternm', function (t) {
+  const pk = Buffer.alloc(sodium.crypto_box_PUBLICKEYBYTES)
+  const sk = Buffer.alloc(sodium.crypto_box_SECRETKEYBYTES)
+  const k = Buffer.alloc(sodium.crypto_box_BEFORENMBYTES)
+  const nonce = Buffer.alloc(sodium.crypto_box_NONCEBYTES, 'n')
+  const message = Buffer.from('Hello, World!')
+  const cipher = Buffer.alloc(message.length + sodium.crypto_box_MACBYTES)
+
+  sodium.crypto_box_keypair(pk, sk)
+  sodium.crypto_box_beforenm(k, pk, sk)
+
+  t.exception.all(function () {
+    sodium.crypto_box_easy_afternm()
+  }, 'should validate input')
+
+  t.exception.all(function () {
+    sodium.crypto_box_easy_afternm(Buffer.alloc(cipher.length - 1), message, nonce, k)
+  }, 'should throw on bad c size')
+
+  t.exception.all(function () {
+    sodium.crypto_box_easy_afternm(cipher, message, Buffer.alloc(nonce.length - 1), k)
+  }, 'should throw on bad nonce size')
+
+  t.exception.all(function () {
+    sodium.crypto_box_easy_afternm(cipher, message, nonce, Buffer.alloc(k.length - 1))
+  }, 'should throw on bad k size')
+
+  sodium.crypto_box_easy_afternm(cipher, message, nonce, k)
+
+  const expected = Buffer.alloc(cipher.length)
+  sodium.crypto_box_easy(expected, message, nonce, pk, sk)
+
+  t.alike(cipher, expected, 'same box as crypto_box_easy')
+})
+
+test('crypto_box_open_easy_afternm', function (t) {
+  const pk = Buffer.alloc(sodium.crypto_box_PUBLICKEYBYTES)
+  const sk = Buffer.alloc(sodium.crypto_box_SECRETKEYBYTES)
+  const k = Buffer.alloc(sodium.crypto_box_BEFORENMBYTES)
+  const nonce = Buffer.alloc(sodium.crypto_box_NONCEBYTES, 'n')
+  const message = Buffer.from('Hello, World!')
+  const cipher = Buffer.alloc(message.length + sodium.crypto_box_MACBYTES)
+  const plain = Buffer.alloc(message.length)
+
+  sodium.crypto_box_keypair(pk, sk)
+  sodium.crypto_box_beforenm(k, pk, sk)
+  sodium.crypto_box_easy(cipher, message, nonce, pk, sk)
+
+  t.exception.all(function () {
+    sodium.crypto_box_open_easy_afternm()
+  }, 'should validate input')
+
+  t.exception.all(function () {
+    sodium.crypto_box_open_easy_afternm(
+      Buffer.alloc(0),
+      Buffer.alloc(sodium.crypto_box_MACBYTES - 1),
+      nonce,
+      k
+    )
+  }, 'should throw on bad c size')
+
+  t.exception.all(function () {
+    sodium.crypto_box_open_easy_afternm(Buffer.alloc(plain.length - 1), cipher, nonce, k)
+  }, 'should throw on bad m size')
+
+  t.exception.all(function () {
+    sodium.crypto_box_open_easy_afternm(plain, cipher, Buffer.alloc(nonce.length - 1), k)
+  }, 'should throw on bad nonce size')
+
+  t.exception.all(function () {
+    sodium.crypto_box_open_easy_afternm(plain, cipher, nonce, Buffer.alloc(k.length - 1))
+  }, 'should throw on bad k size')
+
+  t.absent(
+    sodium.crypto_box_open_easy_afternm(plain, cipher, nonce, Buffer.alloc(k.length)),
+    'does not decrypt with wrong key'
+  )
+  t.absent(
+    sodium.crypto_box_open_easy_afternm(plain, Buffer.alloc(cipher.length), nonce, k),
+    'does not decrypt a forged box'
+  )
+  t.ok(sodium.crypto_box_open_easy_afternm(plain, cipher, nonce, k), 'decrypts')
+  t.alike(plain, message, 'same message')
+})

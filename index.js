@@ -482,6 +482,70 @@ exports.crypto_box_open_easy = function (m, c, n, pk, sk) {
   return binding.crypto_box_open_easy(m, c, n, pk, sk)
 }
 
+exports.crypto_box_beforenm = function (k, pk, sk) {
+  assert(ArrayBuffer.isView(k), 'k must be a typed array')
+  assert(ArrayBuffer.isView(pk), 'pk must be a typed array')
+  assert(ArrayBuffer.isView(sk), 'sk must be a typed array')
+  assert(
+    k.byteLength === exports.crypto_box_BEFORENMBYTES,
+    "k must be 'crypto_box_BEFORENMBYTES' bytes"
+  )
+  assert(
+    pk.byteLength === exports.crypto_box_PUBLICKEYBYTES,
+    "pk must be 'crypto_box_PUBLICKEYBYTES' bytes"
+  )
+  assert(
+    sk.byteLength === exports.crypto_box_SECRETKEYBYTES,
+    "sk must be 'crypto_box_SECRETKEYBYTES' bytes"
+  )
+
+  const res = binding.crypto_box_beforenm(k, pk, sk)
+
+  if (res !== 0) throw new Error('status: ' + res)
+}
+
+exports.crypto_box_easy_afternm = function (c, m, n, k) {
+  assert(ArrayBuffer.isView(c), 'c must be a typed array')
+  assert(ArrayBuffer.isView(m), 'm must be a typed array')
+  assert(ArrayBuffer.isView(n), 'n must be a typed array')
+  assert(ArrayBuffer.isView(k), 'k must be a typed array')
+  assert(
+    c.byteLength === m.byteLength + exports.crypto_box_MACBYTES,
+    "c must be 'm.byteLength + crypto_box_MACBYTES' bytes"
+  )
+  assert(n.byteLength === exports.crypto_box_NONCEBYTES, "n must be 'crypto_box_NONCEBYTES' bytes")
+  assert(
+    k.byteLength === exports.crypto_box_BEFORENMBYTES,
+    "k must be 'crypto_box_BEFORENMBYTES' bytes"
+  )
+
+  const res = binding.crypto_box_easy_afternm(c, m, n, k)
+
+  if (res !== 0) throw new Error('status: ' + res)
+}
+
+exports.crypto_box_open_easy_afternm = function (m, c, n, k) {
+  assert(ArrayBuffer.isView(m), 'm must be a typed array')
+  assert(ArrayBuffer.isView(c), 'c must be a typed array')
+  assert(ArrayBuffer.isView(n), 'n must be a typed array')
+  assert(ArrayBuffer.isView(k), 'k must be a typed array')
+  assert(
+    c.byteLength >= exports.crypto_box_MACBYTES,
+    "c must be at least 'crypto_box_MACBYTES' bytes"
+  )
+  assert(
+    m.byteLength === c.byteLength - exports.crypto_box_MACBYTES,
+    "m must be 'c.byteLength - crypto_box_MACBYTES' bytes"
+  )
+  assert(n.byteLength === exports.crypto_box_NONCEBYTES, "n must be 'crypto_box_NONCEBYTES' bytes")
+  assert(
+    k.byteLength === exports.crypto_box_BEFORENMBYTES,
+    "k must be 'crypto_box_BEFORENMBYTES' bytes"
+  )
+
+  return binding.crypto_box_open_easy_afternm(m, c, n, k)
+}
+
 exports.crypto_box_open_detached = function (m, c, mac, n, pk, sk) {
   assert(ArrayBuffer.isView(m), 'm must be a typed array')
   assert(ArrayBuffer.isView(c), 'c must be a typed array')
