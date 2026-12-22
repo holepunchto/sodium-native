@@ -1,4 +1,5 @@
 require('./test/core_ed25519')
+require('./test/crypto_aead_aegis256')
 require('./test/crypto_aead_chacha20poly1305_ietf')
 require('./test/crypto_aead_xchacha20poly1305_ietf')
 require('./test/crypto_auth')
