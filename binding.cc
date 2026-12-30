@@ -1549,6 +1549,248 @@ sn_crypto_kem_mlkem768_dec(
 }
 
 static inline int
+sn_crypto_pqsign_mldsa44_keypair(
+  js_env_t *,
+  js_receiver_t,
+  js_typedarray_span_t<> pk,
+  js_typedarray_span_t<> sk
+) {
+  assert(pk.size_bytes() == crypto_pqsign_mldsa44_PUBLICKEYBYTES);
+  assert(sk.size_bytes() == crypto_pqsign_mldsa44_SECRETKEYBYTES);
+
+  return crypto_pqsign_mldsa44_keypair(pk.data(), sk.data());
+}
+
+static inline int
+sn_crypto_pqsign_mldsa44_seed_keypair(
+  js_env_t *,
+  js_receiver_t,
+  js_typedarray_span_t<> pk,
+  js_typedarray_span_t<> sk,
+  js_typedarray_span_t<> seed
+) {
+  assert(pk.size_bytes() == crypto_pqsign_mldsa44_PUBLICKEYBYTES);
+  assert(sk.size_bytes() == crypto_pqsign_mldsa44_SECRETKEYBYTES);
+  assert(seed.size_bytes() == crypto_pqsign_mldsa44_SEEDBYTES);
+
+  return crypto_pqsign_mldsa44_seed_keypair(pk.data(), sk.data(), seed.data());
+}
+
+static inline int
+sn_crypto_pqsign_mldsa44_detached(
+  js_env_t *,
+  js_receiver_t,
+  js_typedarray_span_t<> sig,
+  js_typedarray_span_t<> m,
+  js_typedarray_span_t<> sk
+) {
+  assert(sig.size_bytes() == crypto_pqsign_mldsa44_BYTES);
+  assert(sk.size_bytes() == crypto_pqsign_mldsa44_SECRETKEYBYTES);
+
+  return crypto_pqsign_mldsa44_detached(sig.data(), nullptr, m.data(), m.size_bytes(), sk.data());
+}
+
+static inline int
+sn_crypto_pqsign_mldsa44_detached_ctx(
+  js_env_t *,
+  js_receiver_t,
+  js_typedarray_span_t<> sig,
+  js_typedarray_span_t<> m,
+  std::optional<js_typedarray_span_t<>> ctx,
+  js_typedarray_span_t<> sk
+) {
+  assert(sig.size_bytes() == crypto_pqsign_mldsa44_BYTES);
+  assert(sk.size_bytes() == crypto_pqsign_mldsa44_SECRETKEYBYTES);
+
+  uint8_t *ctx_data = nullptr;
+  size_t ctx_size = 0;
+  if (ctx) {
+    ctx_data = ctx->data();
+    ctx_size = ctx->size_bytes();
+  }
+
+  assert(ctx_size <= crypto_pqsign_mldsa44_CONTEXTBYTES_MAX);
+
+  return crypto_pqsign_mldsa44_detached_ctx(
+    sig.data(),
+    nullptr,
+    m.data(),
+    m.size_bytes(),
+    ctx_data,
+    ctx_size,
+    sk.data()
+  );
+}
+
+static inline bool
+sn_crypto_pqsign_mldsa44_verify_detached(
+  js_env_t *,
+  js_receiver_t,
+  js_typedarray_span_t<> sig,
+  js_typedarray_span_t<> m,
+  js_typedarray_span_t<> pk
+) {
+  assert(sig.size_bytes() == crypto_pqsign_mldsa44_BYTES);
+  assert(pk.size_bytes() == crypto_pqsign_mldsa44_PUBLICKEYBYTES);
+
+  return crypto_pqsign_mldsa44_verify_detached(sig.data(), m.data(), m.size_bytes(), pk.data()) == 0;
+}
+
+static inline bool
+sn_crypto_pqsign_mldsa44_verify_detached_ctx(
+  js_env_t *,
+  js_receiver_t,
+  js_typedarray_span_t<> sig,
+  js_typedarray_span_t<> m,
+  std::optional<js_typedarray_span_t<>> ctx,
+  js_typedarray_span_t<> pk
+) {
+  assert(sig.size_bytes() == crypto_pqsign_mldsa44_BYTES);
+  assert(pk.size_bytes() == crypto_pqsign_mldsa44_PUBLICKEYBYTES);
+
+  uint8_t *ctx_data = nullptr;
+  size_t ctx_size = 0;
+  if (ctx) {
+    ctx_data = ctx->data();
+    ctx_size = ctx->size_bytes();
+  }
+
+  assert(ctx_size <= crypto_pqsign_mldsa44_CONTEXTBYTES_MAX);
+
+  int status = crypto_pqsign_mldsa44_verify_detached_ctx(
+    sig.data(),
+    m.data(),
+    m.size_bytes(),
+    ctx_data,
+    ctx_size,
+    pk.data()
+  );
+
+  return status == 0;
+}
+
+static inline int
+sn_crypto_pqsign_slhdsa_sha2128s_keypair(
+  js_env_t *,
+  js_receiver_t,
+  js_typedarray_span_t<> pk,
+  js_typedarray_span_t<> sk
+) {
+  assert(pk.size_bytes() == crypto_pqsign_slhdsa_sha2128s_PUBLICKEYBYTES);
+  assert(sk.size_bytes() == crypto_pqsign_slhdsa_sha2128s_SECRETKEYBYTES);
+
+  return crypto_pqsign_slhdsa_sha2128s_keypair(pk.data(), sk.data());
+}
+
+static inline int
+sn_crypto_pqsign_slhdsa_sha2128s_seed_keypair(
+  js_env_t *,
+  js_receiver_t,
+  js_typedarray_span_t<> pk,
+  js_typedarray_span_t<> sk,
+  js_typedarray_span_t<> seed
+) {
+  assert(pk.size_bytes() == crypto_pqsign_slhdsa_sha2128s_PUBLICKEYBYTES);
+  assert(sk.size_bytes() == crypto_pqsign_slhdsa_sha2128s_SECRETKEYBYTES);
+  assert(seed.size_bytes() == crypto_pqsign_slhdsa_sha2128s_SEEDBYTES);
+
+  return crypto_pqsign_slhdsa_sha2128s_seed_keypair(pk.data(), sk.data(), seed.data());
+}
+
+static inline int
+sn_crypto_pqsign_slhdsa_sha2128s_detached(
+  js_env_t *,
+  js_receiver_t,
+  js_typedarray_span_t<> sig,
+  js_typedarray_span_t<> m,
+  js_typedarray_span_t<> sk
+) {
+  assert(sig.size_bytes() == crypto_pqsign_slhdsa_sha2128s_BYTES);
+  assert(sk.size_bytes() == crypto_pqsign_slhdsa_sha2128s_SECRETKEYBYTES);
+
+  return crypto_pqsign_slhdsa_sha2128s_detached(sig.data(), nullptr, m.data(), m.size_bytes(), sk.data());
+}
+
+static inline int
+sn_crypto_pqsign_slhdsa_sha2128s_detached_ctx(
+  js_env_t *,
+  js_receiver_t,
+  js_typedarray_span_t<> sig,
+  js_typedarray_span_t<> m,
+  std::optional<js_typedarray_span_t<>> ctx,
+  js_typedarray_span_t<> sk
+) {
+  assert(sig.size_bytes() == crypto_pqsign_slhdsa_sha2128s_BYTES);
+  assert(sk.size_bytes() == crypto_pqsign_slhdsa_sha2128s_SECRETKEYBYTES);
+
+  uint8_t *ctx_data = nullptr;
+  size_t ctx_size = 0;
+  if (ctx) {
+    ctx_data = ctx->data();
+    ctx_size = ctx->size_bytes();
+  }
+
+  assert(ctx_size <= crypto_pqsign_slhdsa_sha2128s_CONTEXTBYTES_MAX);
+
+  return crypto_pqsign_slhdsa_sha2128s_detached_ctx(
+    sig.data(),
+    nullptr,
+    m.data(),
+    m.size_bytes(),
+    ctx_data,
+    ctx_size,
+    sk.data()
+  );
+}
+
+static inline bool
+sn_crypto_pqsign_slhdsa_sha2128s_verify_detached(
+  js_env_t *,
+  js_receiver_t,
+  js_typedarray_span_t<> sig,
+  js_typedarray_span_t<> m,
+  js_typedarray_span_t<> pk
+) {
+  assert(sig.size_bytes() == crypto_pqsign_slhdsa_sha2128s_BYTES);
+  assert(pk.size_bytes() == crypto_pqsign_slhdsa_sha2128s_PUBLICKEYBYTES);
+
+  return crypto_pqsign_slhdsa_sha2128s_verify_detached(sig.data(), m.data(), m.size_bytes(), pk.data()) == 0;
+}
+
+static inline bool
+sn_crypto_pqsign_slhdsa_sha2128s_verify_detached_ctx(
+  js_env_t *,
+  js_receiver_t,
+  js_typedarray_span_t<> sig,
+  js_typedarray_span_t<> m,
+  std::optional<js_typedarray_span_t<>> ctx,
+  js_typedarray_span_t<> pk
+) {
+  assert(sig.size_bytes() == crypto_pqsign_slhdsa_sha2128s_BYTES);
+  assert(pk.size_bytes() == crypto_pqsign_slhdsa_sha2128s_PUBLICKEYBYTES);
+
+  uint8_t *ctx_data = nullptr;
+  size_t ctx_size = 0;
+  if (ctx) {
+    ctx_data = ctx->data();
+    ctx_size = ctx->size_bytes();
+  }
+
+  assert(ctx_size <= crypto_pqsign_slhdsa_sha2128s_CONTEXTBYTES_MAX);
+
+  int status = crypto_pqsign_slhdsa_sha2128s_verify_detached_ctx(
+    sig.data(),
+    m.data(),
+    m.size_bytes(),
+    ctx_data,
+    ctx_size,
+    pk.data()
+  );
+
+  return status == 0;
+}
+
+static inline int
 sn_crypto_scalarmult_base(
   js_env_t *,
   js_receiver_t,
@@ -4285,6 +4527,36 @@ sodium_native_exports(js_env_t *env, js_value_t *exports) {
   V_UINT32("crypto_core_ed25519_UNIFORMBYTES", crypto_core_ed25519_UNIFORMBYTES);
   V_UINT32("crypto_core_ed25519_SCALARBYTES", crypto_core_ed25519_SCALARBYTES);
   V_UINT32("crypto_core_ed25519_NONREDUCEDSCALARBYTES", crypto_core_ed25519_NONREDUCEDSCALARBYTES);
+
+  // crypto_pqsign_mldsa44
+
+  V_FUNCTION("crypto_pqsign_mldsa44_keypair", sn_crypto_pqsign_mldsa44_keypair);
+  V_FUNCTION("crypto_pqsign_mldsa44_seed_keypair", sn_crypto_pqsign_mldsa44_seed_keypair);
+  V_FUNCTION("crypto_pqsign_mldsa44_detached", sn_crypto_pqsign_mldsa44_detached);
+  V_FUNCTION("crypto_pqsign_mldsa44_detached_ctx", sn_crypto_pqsign_mldsa44_detached_ctx);
+  V_FUNCTION("crypto_pqsign_mldsa44_verify_detached", sn_crypto_pqsign_mldsa44_verify_detached);
+  V_FUNCTION("crypto_pqsign_mldsa44_verify_detached_ctx", sn_crypto_pqsign_mldsa44_verify_detached_ctx);
+  V_UINT32("crypto_pqsign_mldsa44_BYTES", crypto_pqsign_mldsa44_BYTES);
+  V_UINT32("crypto_pqsign_mldsa44_PUBLICKEYBYTES", crypto_pqsign_mldsa44_PUBLICKEYBYTES);
+  V_UINT32("crypto_pqsign_mldsa44_SECRETKEYBYTES", crypto_pqsign_mldsa44_SECRETKEYBYTES);
+  V_UINT32("crypto_pqsign_mldsa44_SEEDBYTES", crypto_pqsign_mldsa44_SEEDBYTES);
+  V_UINT32("crypto_pqsign_mldsa44_CONTEXTBYTES_MAX", crypto_pqsign_mldsa44_CONTEXTBYTES_MAX);
+  V_UINT64("crypto_pqsign_mldsa44_MESSAGEBYTES_MAX", crypto_pqsign_mldsa44_MESSAGEBYTES_MAX);
+
+  // crypto_pqsign_slhdsa_sha2128s
+
+  V_FUNCTION("crypto_pqsign_slhdsa_sha2128s_keypair", sn_crypto_pqsign_slhdsa_sha2128s_keypair);
+  V_FUNCTION("crypto_pqsign_slhdsa_sha2128s_seed_keypair", sn_crypto_pqsign_slhdsa_sha2128s_seed_keypair);
+  V_FUNCTION("crypto_pqsign_slhdsa_sha2128s_detached", sn_crypto_pqsign_slhdsa_sha2128s_detached);
+  V_FUNCTION("crypto_pqsign_slhdsa_sha2128s_detached_ctx", sn_crypto_pqsign_slhdsa_sha2128s_detached_ctx);
+  V_FUNCTION("crypto_pqsign_slhdsa_sha2128s_verify_detached", sn_crypto_pqsign_slhdsa_sha2128s_verify_detached);
+  V_FUNCTION("crypto_pqsign_slhdsa_sha2128s_verify_detached_ctx", sn_crypto_pqsign_slhdsa_sha2128s_verify_detached_ctx);
+  V_UINT32("crypto_pqsign_slhdsa_sha2128s_BYTES", crypto_pqsign_slhdsa_sha2128s_BYTES);
+  V_UINT32("crypto_pqsign_slhdsa_sha2128s_PUBLICKEYBYTES", crypto_pqsign_slhdsa_sha2128s_PUBLICKEYBYTES);
+  V_UINT32("crypto_pqsign_slhdsa_sha2128s_SECRETKEYBYTES", crypto_pqsign_slhdsa_sha2128s_SECRETKEYBYTES);
+  V_UINT32("crypto_pqsign_slhdsa_sha2128s_SEEDBYTES", crypto_pqsign_slhdsa_sha2128s_SEEDBYTES);
+  V_UINT32("crypto_pqsign_slhdsa_sha2128s_CONTEXTBYTES_MAX", crypto_pqsign_slhdsa_sha2128s_CONTEXTBYTES_MAX);
+  V_UINT64("crypto_pqsign_slhdsa_sha2128s_MESSAGEBYTES_MAX", crypto_pqsign_slhdsa_sha2128s_MESSAGEBYTES_MAX);
 
   // crypto_kdf
 

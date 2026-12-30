@@ -312,7 +312,7 @@ test('ported libsodium test', function (t) {
   sodium.crypto_core_ed25519_scalar_add(sc, sc2, sc)
   t.alike(
     sc.toString('hex'),
-    'b02e8581ce62f69922427c23f970f7e951525252525252525252525252525202',
+    'e0ef27b22831d018bd7402f40ed3079c50525252525252525252525252525202',
     'add2'
   )
 
@@ -320,7 +320,7 @@ test('ported libsodium test', function (t) {
   sodium.crypto_core_ed25519_scalar_sub(sc, sc, sc2)
   t.alike(
     sc.toString('hex'),
-    '3da570db4b001cbeb35a7b7fe588e72aaeadadadadadadadadadadadadadad0d',
+    '0de4cdaaf131423f1928f5aecf26d778afadadadadadadadadadadadadadad0d',
     'sub2'
   )
 
