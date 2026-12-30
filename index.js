@@ -2716,6 +2716,46 @@ exports.crypto_kdf_derive_from_key = function (subkey, subkeyId, ctx, key) {
   if (res !== 0) throw new Error('status: ' + res)
 }
 
+// crypto_kdf_hkdf_sha256
+
+exports.crypto_kdf_hkdf_sha256_extract = function (prk, salt, ikm) {
+  if (!salt) salt = undefined
+
+  assert(ArrayBuffer.isView(prk), 'prk must be a typed array')
+  assert(
+    prk.byteLength === binding.crypto_kdf_hkdf_sha256_KEYBYTES,
+    "prk must be 'crypto_kdf_hkdf_sha256_KEYBYTES' bytes"
+  )
+  assert(salt === undefined || ArrayBuffer.isView(salt), 'salt must be a typed array or null')
+  assert(ArrayBuffer.isView(ikm), 'ikm must be a typed array')
+
+  const res = binding.crypto_kdf_hkdf_sha256_extract(prk, salt, ikm)
+
+  if (res !== 0) throw new Error('status: ' + res)
+}
+
+exports.crypto_kdf_hkdf_sha256_expand = function (out, ctx, prk) {
+  assert(ArrayBuffer.isView(out), 'out must be a typed array')
+  assert(
+    out.byteLength >= binding.crypto_kdf_hkdf_sha256_BYTES_MIN,
+    "out must be at least 'crypto_kdf_hkdf_sha256_BYTES_MIN' bytes"
+  )
+  assert(
+    out.byteLength <= binding.crypto_kdf_hkdf_sha256_BYTES_MAX,
+    "out must be at most 'crypto_kdf_hkdf_sha256_BYTES_MAX' bytes"
+  )
+  assert(ArrayBuffer.isView(ctx), 'ctx must be a typed array')
+  assert(ArrayBuffer.isView(prk), 'prk must be a typed array')
+  assert(
+    prk.byteLength === binding.crypto_kdf_hkdf_sha256_KEYBYTES,
+    "prk must be 'crypto_kdf_hkdf_sha256_KEYBYTES' bytes"
+  )
+
+  const res = binding.crypto_kdf_hkdf_sha256_expand(out, ctx, prk)
+
+  if (res !== 0) throw new Error('status: ' + res)
+}
+
 // crypto_hash
 
 exports.crypto_hash = function (out, input) {
