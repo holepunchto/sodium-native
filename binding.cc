@@ -1828,6 +1828,53 @@ sn_crypto_kdf_derive_from_key(
 }
 
 static inline int
+sn_crypto_kdf_hkdf_sha256_extract(
+  js_env_t *,
+  js_receiver_t,
+  js_typedarray_span_t<> prk,
+  std::optional<js_typedarray_span_t<>> salt,
+  js_typedarray_span_t<> ikm
+) {
+  assert(prk.size_bytes() == crypto_kdf_hkdf_sha256_KEYBYTES);
+
+  uint8_t *salt_data = nullptr;
+  size_t salt_size = 0;
+  if (salt) {
+    salt_data = salt->data();
+    salt_size = salt->size_bytes();
+  }
+
+  return crypto_kdf_hkdf_sha256_extract(
+    prk.data(),
+    salt_data,
+    salt_size,
+    ikm.data(),
+    ikm.size_bytes()
+  );
+}
+
+static inline int
+sn_crypto_kdf_hkdf_sha256_expand(
+  js_env_t *,
+  js_receiver_t,
+  js_typedarray_span_t<> out,
+  js_typedarray_span_of_t<char> ctx,
+  js_typedarray_span_t<> prk
+) {
+  assert(out.size_bytes() >= crypto_kdf_hkdf_sha256_BYTES_MIN);
+  assert(out.size_bytes() <= crypto_kdf_hkdf_sha256_BYTES_MAX);
+  assert(prk.size_bytes() == crypto_kdf_hkdf_sha256_KEYBYTES);
+
+  return crypto_kdf_hkdf_sha256_expand(
+    out.data(),
+    out.size_bytes(),
+    ctx.data(),
+    ctx.size_bytes(),
+    prk.data()
+  );
+}
+
+static inline int
 sn_crypto_hash(
   js_env_t *,
   js_receiver_t,
@@ -4248,6 +4295,14 @@ sodium_native_exports(js_env_t *env, js_value_t *exports) {
   V_UINT32("crypto_kdf_CONTEXTBYTES", crypto_kdf_CONTEXTBYTES);
   V_UINT32("crypto_kdf_KEYBYTES", crypto_kdf_KEYBYTES);
   V_STRING("crypto_kdf_PRIMITIVE", crypto_kdf_PRIMITIVE);
+
+  // crypto_kdf_hkdf_sha256
+
+  V_FUNCTION("crypto_kdf_hkdf_sha256_extract", sn_crypto_kdf_hkdf_sha256_extract);
+  V_FUNCTION("crypto_kdf_hkdf_sha256_expand", sn_crypto_kdf_hkdf_sha256_expand);
+  V_UINT32("crypto_kdf_hkdf_sha256_KEYBYTES", crypto_kdf_hkdf_sha256_KEYBYTES);
+  V_UINT32("crypto_kdf_hkdf_sha256_BYTES_MIN", crypto_kdf_hkdf_sha256_BYTES_MIN);
+  V_UINT32("crypto_kdf_hkdf_sha256_BYTES_MAX", crypto_kdf_hkdf_sha256_BYTES_MAX);
 
   // crypto_kx
 
