@@ -1,4 +1,5 @@
 const test = require('brittle')
+const { spawn } = require('child_process')
 const sodium = require('..')
 const { isBare } = require('which-runtime')
 
@@ -158,9 +159,9 @@ for (const ns of ['crypto_pqsign_mldsa44', 'crypto_pqsign_slhdsa_sha2128s']) {
     t.is(err, null, 'callback gets no error')
     t.ok(sodium[`${ns}_verify_detached`](sig, m, pk), 'callback form signs')
 
-    t.exception.all(() => sodium[`${ns}_detached_async`](short, m, sk))
-    t.exception.all(() => sodium[`${ns}_detached_async`](sig, m, short))
-    t.exception.all(() => sodium[`${ns}_detached_async`](sig, null, sk))
+    await t.exception.all(() => sodium[`${ns}_detached_async`](short, m, sk))
+    await t.exception.all(() => sodium[`${ns}_detached_async`](sig, m, short))
+    await t.exception.all(() => sodium[`${ns}_detached_async`](sig, null, sk))
   })
 
   test(`${ns}_detached_ctx_async`, async function (t) {
@@ -189,10 +190,10 @@ for (const ns of ['crypto_pqsign_mldsa44', 'crypto_pqsign_slhdsa_sha2128s']) {
     t.is(err, null, 'callback gets no error')
     t.ok(sodium[`${ns}_verify_detached_ctx`](sig, m, ctx, pk), 'callback form signs')
 
-    t.exception.all(() => sodium[`${ns}_detached_ctx_async`](short, m, ctx, sk))
-    t.exception.all(() => sodium[`${ns}_detached_ctx_async`](sig, m, ctx, short))
-    t.exception.all(() => sodium[`${ns}_detached_ctx_async`](sig, m, 'context', sk))
-    t.exception.all(
+    await t.exception.all(() => sodium[`${ns}_detached_ctx_async`](short, m, ctx, sk))
+    await t.exception.all(() => sodium[`${ns}_detached_ctx_async`](sig, m, ctx, short))
+    await t.exception.all(() => sodium[`${ns}_detached_ctx_async`](sig, m, 'context', sk))
+    await t.exception.all(
       () => sodium[`${ns}_detached_ctx_async`](sig, m, Buffer.alloc(max.byteLength + 1), sk),
       'context too long'
     )
@@ -225,9 +226,9 @@ for (const ns of ['crypto_pqsign_mldsa44', 'crypto_pqsign_slhdsa_sha2128s']) {
     sig[0] ^= 1
     t.is(await sodium[`${ns}_verify_detached_async`](sig, m, pk), false, 'tampered signature')
 
-    t.exception.all(() => sodium[`${ns}_verify_detached_async`](short, m, pk))
-    t.exception.all(() => sodium[`${ns}_verify_detached_async`](sig, m, short))
-    t.exception.all(() => sodium[`${ns}_verify_detached_async`](sig, null, pk))
+    await t.exception.all(() => sodium[`${ns}_verify_detached_async`](short, m, pk))
+    await t.exception.all(() => sodium[`${ns}_verify_detached_async`](sig, m, short))
+    await t.exception.all(() => sodium[`${ns}_verify_detached_async`](sig, null, pk))
   })
 
   test(`${ns}_verify_detached_ctx_async`, async function (t) {
@@ -250,9 +251,9 @@ for (const ns of ['crypto_pqsign_mldsa44', 'crypto_pqsign_slhdsa_sha2128s']) {
 
     t.alike(result, [null, true], 'callback gets the result')
 
-    t.exception.all(() => verify(short, m, ctx, pk))
-    t.exception.all(() => verify(sig, m, ctx, short))
-    t.exception.all(() => verify(sig, m, long, pk), 'context too long')
+    await t.exception.all(() => verify(short, m, ctx, pk))
+    await t.exception.all(() => verify(sig, m, ctx, short))
+    await t.exception.all(() => verify(sig, m, long, pk), 'context too long')
   })
 }
 
@@ -260,7 +261,6 @@ for (const ns of ['crypto_pqsign_mldsa44', 'crypto_pqsign_slhdsa_sha2128s']) {
 test('async sign and verify - exit while jobs are running', function (t) {
   t.plan(3)
 
-  const { spawn } = isBare ? require('bare-subprocess') : require('child_process')
   const runtime = isBare ? global.Bare.argv[0] : process.execPath
 
   const p = spawn(runtime, [require.resolve('./fixtures/sign_async_exit')])

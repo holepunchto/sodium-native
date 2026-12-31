@@ -15,6 +15,10 @@
     "assert": {
       "bare": "bare-assert",
       "node": "assert"
+    },
+    "child_process": {
+      "bare": "bare-subprocess",
+      "default": "child_process"
     }
   },
   "addon": true,

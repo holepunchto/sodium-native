@@ -2958,7 +2958,6 @@ private:
   }
 };
 
-// Signs into sig or verifies sig, returns 0 on success. ctx is null when unset.
 typedef int (*sn_async_signature_fn)(
   uint8_t *sig,
   const uint8_t *m,
@@ -3023,7 +3022,6 @@ async_signature_complete(uv_work_t *uv_req, int status) {
   delete req;
 }
 
-// Keeps the arraybuffer alive until the request is deleted.
 static inline void
 sn_async_signature_hold(
   js_env_t *env,
@@ -3045,7 +3043,6 @@ sn_async_signature_hold(
   assert(err == 0);
 }
 
-// Takes ownership of req, calls callback with the result of req->fn.
 static inline void
 sn_async_signature_queue(
   js_env_t *env,
@@ -3065,7 +3062,6 @@ sn_async_signature_queue(
   assert(err == 0);
 }
 
-// T names the operation: its sizes and the sn_async_signature_fn to run.
 template <typename T>
 static inline void
 sn_async_signature(

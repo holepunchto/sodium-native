@@ -179,9 +179,9 @@ test('crypto_sign_detached_async', async function (t) {
   t.is(err, null, 'callback gets no error')
   t.alike(sig, expected, 'callback form signs')
 
-  t.exception.all(() => sodium.crypto_sign_detached_async(short, m, sk))
-  t.exception.all(() => sodium.crypto_sign_detached_async(sig, m, short))
-  t.exception.all(() => sodium.crypto_sign_detached_async(sig, null, sk))
+  await t.exception.all(() => sodium.crypto_sign_detached_async(short, m, sk))
+  await t.exception.all(() => sodium.crypto_sign_detached_async(sig, m, short))
+  await t.exception.all(() => sodium.crypto_sign_detached_async(sig, null, sk))
 })
 
 test('crypto_sign_verify_detached_async', async function (t) {
@@ -210,9 +210,9 @@ test('crypto_sign_verify_detached_async', async function (t) {
   sig[0] ^= 1
   t.is(await sodium.crypto_sign_verify_detached_async(sig, m, pk), false, 'tampered signature')
 
-  t.exception.all(() => sodium.crypto_sign_verify_detached_async(short, m, pk))
-  t.exception.all(() => sodium.crypto_sign_verify_detached_async(sig, m, short))
-  t.exception.all(() => sodium.crypto_sign_verify_detached_async(sig, null, pk))
+  await t.exception.all(() => sodium.crypto_sign_verify_detached_async(short, m, pk))
+  await t.exception.all(() => sodium.crypto_sign_verify_detached_async(sig, m, short))
+  await t.exception.all(() => sodium.crypto_sign_verify_detached_async(sig, null, pk))
 })
 
 test('crypto_sign_open fixtures', function (t) {
