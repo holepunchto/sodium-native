@@ -150,6 +150,71 @@ test('crypto_sign_detached', function (t) {
   t.ok(sodium.crypto_sign_verify_detached(signature, message, pk), 'was signed')
 })
 
+test('crypto_sign_detached_async', async function (t) {
+  const pk = Buffer.alloc(sodium.crypto_sign_PUBLICKEYBYTES)
+  const sk = Buffer.alloc(sodium.crypto_sign_SECRETKEYBYTES)
+  const m = Buffer.from('Hello, World!')
+  const expected = Buffer.alloc(sodium.crypto_sign_BYTES)
+  const sig = Buffer.alloc(sodium.crypto_sign_BYTES)
+  const padded = Buffer.alloc(sodium.crypto_sign_BYTES + 2)
+  const short = Buffer.alloc(1)
+
+  sodium.crypto_sign_keypair(pk, sk)
+  sodium.crypto_sign_detached(expected, m, sk)
+
+  t.is(await sodium.crypto_sign_detached_async(sig, m, sk), undefined, 'resolves with nothing')
+  t.alike(sig, expected, 'same signature as sync')
+
+  await sodium.crypto_sign_detached_async(padded.subarray(1, -1), m, sk)
+
+  t.alike(padded.subarray(1, -1), expected, 'signs into a view')
+  t.is(padded[0] + padded[padded.byteLength - 1], 0, 'leaves the bytes around the view')
+
+  await sodium.crypto_sign_detached_async(sig, Buffer.alloc(0), sk)
+
+  t.ok(sodium.crypto_sign_verify_detached(sig, Buffer.alloc(0), pk), 'empty message verifies')
+
+  const err = await new Promise((resolve) => sodium.crypto_sign_detached_async(sig, m, sk, resolve))
+
+  t.is(err, null, 'callback gets no error')
+  t.alike(sig, expected, 'callback form signs')
+
+  t.exception.all(() => sodium.crypto_sign_detached_async(short, m, sk))
+  t.exception.all(() => sodium.crypto_sign_detached_async(sig, m, short))
+  t.exception.all(() => sodium.crypto_sign_detached_async(sig, null, sk))
+})
+
+test('crypto_sign_verify_detached_async', async function (t) {
+  const pk = Buffer.alloc(sodium.crypto_sign_PUBLICKEYBYTES)
+  const sk = Buffer.alloc(sodium.crypto_sign_SECRETKEYBYTES)
+  const m = Buffer.from('Hello, World!')
+  const sig = Buffer.alloc(sodium.crypto_sign_BYTES)
+  const short = Buffer.alloc(1)
+
+  sodium.crypto_sign_keypair(pk, sk)
+  sodium.crypto_sign_detached(sig, m, sk)
+
+  t.is(await sodium.crypto_sign_verify_detached_async(sig, m, pk), true, 'signature verifies')
+  t.is(
+    await sodium.crypto_sign_verify_detached_async(sig, Buffer.from('Hello'), pk),
+    false,
+    'another message'
+  )
+
+  const result = await new Promise((resolve) =>
+    sodium.crypto_sign_verify_detached_async(sig, m, pk, (err, ok) => resolve([err, ok]))
+  )
+
+  t.alike(result, [null, true], 'callback gets the result')
+
+  sig[0] ^= 1
+  t.is(await sodium.crypto_sign_verify_detached_async(sig, m, pk), false, 'tampered signature')
+
+  t.exception.all(() => sodium.crypto_sign_verify_detached_async(short, m, pk))
+  t.exception.all(() => sodium.crypto_sign_verify_detached_async(sig, m, short))
+  t.exception.all(() => sodium.crypto_sign_verify_detached_async(sig, null, pk))
+})
+
 test('crypto_sign_open fixtures', function (t) {
   for (let i = 0; i < fixtures.length; i++) {
     const publicKey = new Uint8Array(fixtures[i][1])

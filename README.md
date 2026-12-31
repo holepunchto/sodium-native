@@ -46,6 +46,29 @@ if (!sodium.crypto_secretbox_open_easy(plainText, ciphertext, nonce, key)) {
 
 Complete documentation may be found on the [sodium-friends website](https://sodium-friends.github.io/docs/docs/getstarted)
 
+### Async signing
+
+The detached sign and verify functions have an `_async` variant that runs on the thread pool. It takes the same arguments plus an optional `callback`, and returns a promise when no callback is given. Do not modify the buffers until it completes.
+
+```js
+await sodium.crypto_sign_detached_async(sig, m, sk)
+
+const valid = await sodium.crypto_sign_verify_detached_async(sig, m, pk)
+```
+
+Signing resolves with nothing and rejects on failure. Verifying resolves with a boolean.
+
+- `crypto_sign_detached_async(sig, m, sk, [callback])`
+- `crypto_sign_verify_detached_async(sig, m, pk, [callback])`
+- `crypto_pqsign_mldsa44_detached_async(sig, m, sk, [callback])`
+- `crypto_pqsign_mldsa44_detached_ctx_async(sig, m, ctx, sk, [callback])`
+- `crypto_pqsign_mldsa44_verify_detached_async(sig, m, pk, [callback])`
+- `crypto_pqsign_mldsa44_verify_detached_ctx_async(sig, m, ctx, pk, [callback])`
+- `crypto_pqsign_slhdsa_sha2128s_detached_async(sig, m, sk, [callback])`
+- `crypto_pqsign_slhdsa_sha2128s_detached_ctx_async(sig, m, ctx, sk, [callback])`
+- `crypto_pqsign_slhdsa_sha2128s_verify_detached_async(sig, m, pk, [callback])`
+- `crypto_pqsign_slhdsa_sha2128s_verify_detached_ctx_async(sig, m, ctx, pk, [callback])`
+
 ## License
 
 MIT

@@ -311,6 +311,35 @@ exports.crypto_sign_verify_detached = function (sig, m, pk) {
   )
 }
 
+exports.crypto_sign_detached_async = function (sig, m, sk, callback = undefined) {
+  assert(ArrayBuffer.isView(sig), 'sig must be a typed array')
+  assert(ArrayBuffer.isView(m), 'm must be a typed array')
+  assert(ArrayBuffer.isView(sk), 'sk must be a typed array')
+  assert(sig.byteLength === binding.crypto_sign_BYTES, "sig must be 'crypto_sign_BYTES' bytes")
+  assert(
+    sk.byteLength === binding.crypto_sign_SECRETKEYBYTES,
+    "sk must be 'crypto_sign_SECRETKEYBYTES' bytes"
+  )
+
+  return signatureAsync('crypto_sign_detached_async', sig, m, undefined, sk, callback, false)
+}
+
+exports.crypto_sign_verify_detached_async = function (sig, m, pk, callback = undefined) {
+  assert(ArrayBuffer.isView(sig), 'sig must be a typed array')
+  assert(ArrayBuffer.isView(m), 'm must be a typed array')
+  assert(ArrayBuffer.isView(pk), 'pk must be a typed array')
+  assert(
+    sig.byteLength >= binding.crypto_sign_BYTES,
+    "sig must be at least 'crypto_sign_BYTES' bytes"
+  )
+  assert(
+    pk.byteLength === binding.crypto_sign_PUBLICKEYBYTES,
+    "pk must be 'crypto_sign_PUBLICKEYBYTES' bytes"
+  )
+
+  return signatureAsync('crypto_sign_verify_detached_async', sig, m, undefined, pk, callback, true)
+}
+
 exports.crypto_sign_ed25519_sk_to_pk = function (pk, sk) {
   assert(ArrayBuffer.isView(pk), 'pk must be a typed array')
   assert(ArrayBuffer.isView(sk), 'sk must be a typed array')
@@ -2807,6 +2836,88 @@ exports.crypto_pqsign_mldsa44_verify_detached_ctx = function (sig, m, ctx, pk) {
   return binding.crypto_pqsign_mldsa44_verify_detached_ctx(sig, m, ctx, pk)
 }
 
+exports.crypto_pqsign_mldsa44_detached_async = function (sig, m, sk, callback = undefined) {
+  return exports.crypto_pqsign_mldsa44_detached_ctx_async(sig, m, undefined, sk, callback)
+}
+
+exports.crypto_pqsign_mldsa44_detached_ctx_async = function (
+  sig,
+  m,
+  ctx,
+  sk,
+  callback = undefined
+) {
+  if (!ctx) ctx = undefined
+
+  assert(ArrayBuffer.isView(sig), 'sig must be a typed array')
+  assert(ArrayBuffer.isView(m), 'm must be a typed array')
+  assert(ctx === undefined || ArrayBuffer.isView(ctx), 'ctx must be a typed array or null')
+  assert(
+    ctx === undefined || ctx.byteLength <= binding.crypto_pqsign_mldsa44_CONTEXTBYTES_MAX,
+    "ctx must be at most 'crypto_pqsign_mldsa44_CONTEXTBYTES_MAX' bytes"
+  )
+  assert(ArrayBuffer.isView(sk), 'sk must be a typed array')
+  assert(
+    sig.byteLength === binding.crypto_pqsign_mldsa44_BYTES,
+    "sig must be 'crypto_pqsign_mldsa44_BYTES' bytes"
+  )
+  assert(
+    sk.byteLength === binding.crypto_pqsign_mldsa44_SECRETKEYBYTES,
+    "sk must be 'crypto_pqsign_mldsa44_SECRETKEYBYTES' bytes"
+  )
+
+  return signatureAsync(
+    'crypto_pqsign_mldsa44_detached_ctx_async',
+    sig,
+    m,
+    ctx,
+    sk,
+    callback,
+    false
+  )
+}
+
+exports.crypto_pqsign_mldsa44_verify_detached_async = function (sig, m, pk, callback = undefined) {
+  return exports.crypto_pqsign_mldsa44_verify_detached_ctx_async(sig, m, undefined, pk, callback)
+}
+
+exports.crypto_pqsign_mldsa44_verify_detached_ctx_async = function (
+  sig,
+  m,
+  ctx,
+  pk,
+  callback = undefined
+) {
+  if (!ctx) ctx = undefined
+
+  assert(ArrayBuffer.isView(sig), 'sig must be a typed array')
+  assert(ArrayBuffer.isView(m), 'm must be a typed array')
+  assert(ctx === undefined || ArrayBuffer.isView(ctx), 'ctx must be a typed array or null')
+  assert(
+    ctx === undefined || ctx.byteLength <= binding.crypto_pqsign_mldsa44_CONTEXTBYTES_MAX,
+    "ctx must be at most 'crypto_pqsign_mldsa44_CONTEXTBYTES_MAX' bytes"
+  )
+  assert(ArrayBuffer.isView(pk), 'pk must be a typed array')
+  assert(
+    sig.byteLength === binding.crypto_pqsign_mldsa44_BYTES,
+    "sig must be 'crypto_pqsign_mldsa44_BYTES' bytes"
+  )
+  assert(
+    pk.byteLength === binding.crypto_pqsign_mldsa44_PUBLICKEYBYTES,
+    "pk must be 'crypto_pqsign_mldsa44_PUBLICKEYBYTES' bytes"
+  )
+
+  return signatureAsync(
+    'crypto_pqsign_mldsa44_verify_detached_ctx_async',
+    sig,
+    m,
+    ctx,
+    pk,
+    callback,
+    true
+  )
+}
+
 // crypto_pqsign_slhdsa_sha2128s
 
 exports.crypto_pqsign_slhdsa_sha2128s_keypair = function (pk, sk) {
@@ -2928,6 +3039,99 @@ exports.crypto_pqsign_slhdsa_sha2128s_verify_detached_ctx = function (sig, m, ct
   )
 
   return binding.crypto_pqsign_slhdsa_sha2128s_verify_detached_ctx(sig, m, ctx, pk)
+}
+
+exports.crypto_pqsign_slhdsa_sha2128s_detached_async = function (sig, m, sk, callback = undefined) {
+  return exports.crypto_pqsign_slhdsa_sha2128s_detached_ctx_async(sig, m, undefined, sk, callback)
+}
+
+exports.crypto_pqsign_slhdsa_sha2128s_detached_ctx_async = function (
+  sig,
+  m,
+  ctx,
+  sk,
+  callback = undefined
+) {
+  if (!ctx) ctx = undefined
+
+  assert(ArrayBuffer.isView(sig), 'sig must be a typed array')
+  assert(ArrayBuffer.isView(m), 'm must be a typed array')
+  assert(ctx === undefined || ArrayBuffer.isView(ctx), 'ctx must be a typed array or null')
+  assert(
+    ctx === undefined || ctx.byteLength <= binding.crypto_pqsign_slhdsa_sha2128s_CONTEXTBYTES_MAX,
+    "ctx must be at most 'crypto_pqsign_slhdsa_sha2128s_CONTEXTBYTES_MAX' bytes"
+  )
+  assert(ArrayBuffer.isView(sk), 'sk must be a typed array')
+  assert(
+    sig.byteLength === binding.crypto_pqsign_slhdsa_sha2128s_BYTES,
+    "sig must be 'crypto_pqsign_slhdsa_sha2128s_BYTES' bytes"
+  )
+  assert(
+    sk.byteLength === binding.crypto_pqsign_slhdsa_sha2128s_SECRETKEYBYTES,
+    "sk must be 'crypto_pqsign_slhdsa_sha2128s_SECRETKEYBYTES' bytes"
+  )
+
+  return signatureAsync(
+    'crypto_pqsign_slhdsa_sha2128s_detached_ctx_async',
+    sig,
+    m,
+    ctx,
+    sk,
+    callback,
+    false
+  )
+}
+
+exports.crypto_pqsign_slhdsa_sha2128s_verify_detached_async = function (
+  sig,
+  m,
+  pk,
+  callback = undefined
+) {
+  return exports.crypto_pqsign_slhdsa_sha2128s_verify_detached_ctx_async(
+    sig,
+    m,
+    undefined,
+    pk,
+    callback
+  )
+}
+
+exports.crypto_pqsign_slhdsa_sha2128s_verify_detached_ctx_async = function (
+  sig,
+  m,
+  ctx,
+  pk,
+  callback = undefined
+) {
+  if (!ctx) ctx = undefined
+
+  assert(ArrayBuffer.isView(sig), 'sig must be a typed array')
+  assert(ArrayBuffer.isView(m), 'm must be a typed array')
+  assert(ctx === undefined || ArrayBuffer.isView(ctx), 'ctx must be a typed array or null')
+  assert(
+    ctx === undefined || ctx.byteLength <= binding.crypto_pqsign_slhdsa_sha2128s_CONTEXTBYTES_MAX,
+    "ctx must be at most 'crypto_pqsign_slhdsa_sha2128s_CONTEXTBYTES_MAX' bytes"
+  )
+  assert(ArrayBuffer.isView(pk), 'pk must be a typed array')
+  assert(
+    sig.byteLength === binding.crypto_pqsign_slhdsa_sha2128s_BYTES,
+    "sig must be 'crypto_pqsign_slhdsa_sha2128s_BYTES' bytes"
+  )
+  assert(
+    pk.byteLength === binding.crypto_pqsign_slhdsa_sha2128s_PUBLICKEYBYTES,
+    "pk must be 'crypto_pqsign_slhdsa_sha2128s_PUBLICKEYBYTES' bytes"
+  )
+
+  return signatureAsync(
+    'crypto_pqsign_slhdsa_sha2128s_verify_detached_ctx_async',
+    sig,
+    m,
+    ctx,
+    pk,
+    callback,
+    true
+  )
 }
 
 // crypto_kdf
@@ -3990,6 +4194,32 @@ exports.extension_pbkdf2_sha512 = function (out, passwd, salt, iter, outlen) {
   const res = binding.extension_pbkdf2_sha512(out, passwd, salt, iter, outlen)
 
   if (res !== 0) throw new Error('failed to add tweak to public key')
+}
+
+function signatureAsync(name, sig, m, ctx, key, callback, booleanResult) {
+  const [done, promise] = checkStatus(callback, booleanResult)
+
+  binding[name](
+    sig.buffer,
+    sig.byteOffset,
+    sig.byteLength,
+
+    m.buffer,
+    m.byteOffset,
+    m.byteLength,
+
+    ctx === undefined ? undefined : ctx.buffer,
+    ctx === undefined ? 0 : ctx.byteOffset,
+    ctx === undefined ? 0 : ctx.byteLength,
+
+    key.buffer,
+    key.byteOffset,
+    key.byteLength,
+
+    done
+  )
+
+  return promise
 }
 
 function checkStatus(callback, booleanResult = false) {

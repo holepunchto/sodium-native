@@ -2958,6 +2958,219 @@ private:
   }
 };
 
+// Signs into sig or verifies sig, returns 0 on success. ctx is null when unset.
+typedef int (*sn_async_signature_fn)(
+  uint8_t *sig,
+  const uint8_t *m,
+  size_t m_len,
+  const uint8_t *ctx,
+  size_t ctx_len,
+  const uint8_t *key
+);
+
+struct sn_async_signature_buffer {
+  js_persistent_t<js_arraybuffer_t> ref;
+  std::span<uint8_t> view;
+};
+
+struct sn_async_signature_request : sn_async_task {
+  sn_async_signature_buffer sig;
+  sn_async_signature_buffer m;
+  sn_async_signature_buffer ctx;
+  sn_async_signature_buffer key;
+
+  sn_async_signature_fn fn;
+
+  sn_async_signature_request(js_env_t *env, sn_async_signature_fn fn) : sn_async_task(env), fn(fn) {}
+};
+
+static void
+async_signature_execute(uv_work_t *uv_req) {
+  auto *req = reinterpret_cast<sn_async_signature_request *>(uv_req);
+
+  req->code = req->fn(
+    req->sig.view.data(),
+    req->m.view.data(),
+    req->m.view.size(),
+    req->ctx.view.data(),
+    req->ctx.view.size(),
+    req->key.view.data()
+  );
+}
+
+static void
+async_signature_complete(uv_work_t *uv_req, int status) {
+  int err;
+
+  auto *req = reinterpret_cast<sn_async_signature_request *>(uv_req);
+
+  if (req->exiting) return delete req;
+
+  js_handle_scope_t *scope;
+  err = js_open_handle_scope(req->env, &scope);
+  assert(err == 0);
+
+  js_function_t<void, int> callback;
+  err = js_get_reference_value(req->env, req->cb, callback);
+  assert(err == 0);
+
+  err = js_call_function_with_checkpoint(req->env, callback, req->code);
+  assert(err != js_pending_exception);
+
+  err = js_close_handle_scope(req->env, scope);
+  assert(err == 0);
+
+  delete req;
+}
+
+// Keeps the arraybuffer alive until the request is deleted.
+static inline void
+sn_async_signature_hold(
+  js_env_t *env,
+  sn_async_signature_buffer &buffer,
+  js_arraybuffer_t arraybuffer,
+  uint32_t offset,
+  uint32_t len
+) {
+  int err;
+
+  std::span<uint8_t> view;
+  err = js_get_arraybuffer_info(env, arraybuffer, view);
+  assert(err == 0);
+  assert(size_t(offset) + len <= view.size());
+
+  buffer.view = view.subspan(offset, len);
+
+  err = js_create_reference(env, arraybuffer, buffer.ref);
+  assert(err == 0);
+}
+
+// Takes ownership of req, calls callback with the result of req->fn.
+static inline void
+sn_async_signature_queue(
+  js_env_t *env,
+  sn_async_signature_request *req,
+  js_function_t<void, int> callback
+) {
+  int err;
+
+  err = js_create_reference(env, callback, req->cb);
+  assert(err == 0);
+
+  uv_loop_t *loop;
+  err = js_get_env_loop(env, &loop);
+  assert(err == 0);
+
+  err = uv_queue_work(loop, &req->task, async_signature_execute, async_signature_complete);
+  assert(err == 0);
+}
+
+// T names the operation: its sizes and the sn_async_signature_fn to run.
+template <typename T>
+static inline void
+sn_async_signature(
+  js_env_t *env,
+  js_receiver_t,
+
+  js_arraybuffer_t sig,
+  uint32_t sig_offset,
+  uint32_t sig_len,
+
+  js_arraybuffer_t m,
+  uint32_t m_offset,
+  uint32_t m_len,
+
+  std::optional<js_arraybuffer_t> ctx,
+  uint32_t ctx_offset,
+  uint32_t ctx_len,
+
+  js_arraybuffer_t key,
+  uint32_t key_offset,
+  uint32_t key_len,
+
+  js_function_t<void, int> callback
+) {
+  assert(sig_len >= T::sig_len);
+  assert(key_len == T::key_len);
+  assert(ctx_len <= T::ctx_max);
+
+  auto *req = new sn_async_signature_request(env, T::run);
+
+  sn_async_signature_hold(env, req->sig, sig, sig_offset, sig_len);
+  sn_async_signature_hold(env, req->m, m, m_offset, m_len);
+  sn_async_signature_hold(env, req->key, key, key_offset, key_len);
+
+  if (ctx) sn_async_signature_hold(env, req->ctx, *ctx, ctx_offset, ctx_len);
+
+  sn_async_signature_queue(env, req, callback);
+}
+
+struct sn_async_crypto_sign_detached {
+  static constexpr size_t sig_len = crypto_sign_BYTES;
+  static constexpr size_t key_len = crypto_sign_SECRETKEYBYTES;
+  static constexpr size_t ctx_max = 0;
+
+  static int
+  run(uint8_t *sig, const uint8_t *m, size_t m_len, const uint8_t *, size_t, const uint8_t *sk) {
+    return crypto_sign_detached(sig, nullptr, m, m_len, sk);
+  }
+};
+
+struct sn_async_crypto_sign_verify_detached {
+  static constexpr size_t sig_len = crypto_sign_BYTES;
+  static constexpr size_t key_len = crypto_sign_PUBLICKEYBYTES;
+  static constexpr size_t ctx_max = 0;
+
+  static int
+  run(uint8_t *sig, const uint8_t *m, size_t m_len, const uint8_t *, size_t, const uint8_t *pk) {
+    return crypto_sign_verify_detached(sig, m, m_len, pk);
+  }
+};
+
+struct sn_async_crypto_pqsign_mldsa44_detached_ctx {
+  static constexpr size_t sig_len = crypto_pqsign_mldsa44_BYTES;
+  static constexpr size_t key_len = crypto_pqsign_mldsa44_SECRETKEYBYTES;
+  static constexpr size_t ctx_max = crypto_pqsign_mldsa44_CONTEXTBYTES_MAX;
+
+  static int
+  run(uint8_t *sig, const uint8_t *m, size_t m_len, const uint8_t *ctx, size_t ctx_len, const uint8_t *sk) {
+    return crypto_pqsign_mldsa44_detached_ctx(sig, nullptr, m, m_len, ctx, ctx_len, sk);
+  }
+};
+
+struct sn_async_crypto_pqsign_mldsa44_verify_detached_ctx {
+  static constexpr size_t sig_len = crypto_pqsign_mldsa44_BYTES;
+  static constexpr size_t key_len = crypto_pqsign_mldsa44_PUBLICKEYBYTES;
+  static constexpr size_t ctx_max = crypto_pqsign_mldsa44_CONTEXTBYTES_MAX;
+
+  static int
+  run(uint8_t *sig, const uint8_t *m, size_t m_len, const uint8_t *ctx, size_t ctx_len, const uint8_t *pk) {
+    return crypto_pqsign_mldsa44_verify_detached_ctx(sig, m, m_len, ctx, ctx_len, pk);
+  }
+};
+
+struct sn_async_crypto_pqsign_slhdsa_sha2128s_detached_ctx {
+  static constexpr size_t sig_len = crypto_pqsign_slhdsa_sha2128s_BYTES;
+  static constexpr size_t key_len = crypto_pqsign_slhdsa_sha2128s_SECRETKEYBYTES;
+  static constexpr size_t ctx_max = crypto_pqsign_slhdsa_sha2128s_CONTEXTBYTES_MAX;
+
+  static int
+  run(uint8_t *sig, const uint8_t *m, size_t m_len, const uint8_t *ctx, size_t ctx_len, const uint8_t *sk) {
+    return crypto_pqsign_slhdsa_sha2128s_detached_ctx(sig, nullptr, m, m_len, ctx, ctx_len, sk);
+  }
+};
+
+struct sn_async_crypto_pqsign_slhdsa_sha2128s_verify_detached_ctx {
+  static constexpr size_t sig_len = crypto_pqsign_slhdsa_sha2128s_BYTES;
+  static constexpr size_t key_len = crypto_pqsign_slhdsa_sha2128s_PUBLICKEYBYTES;
+  static constexpr size_t ctx_max = crypto_pqsign_slhdsa_sha2128s_CONTEXTBYTES_MAX;
+
+  static int
+  run(uint8_t *sig, const uint8_t *m, size_t m_len, const uint8_t *ctx, size_t ctx_len, const uint8_t *pk) {
+    return crypto_pqsign_slhdsa_sha2128s_verify_detached_ctx(sig, m, m_len, ctx, ctx_len, pk);
+  }
+};
+
 struct sn_async_pwhash_request : sn_async_task {
   js_persistent_t<js_arraybuffer_t> out_ref;
   std::span<uint8_t> out;
@@ -4536,6 +4749,8 @@ sodium_native_exports(js_env_t *env, js_value_t *exports) {
   V_FUNCTION("crypto_pqsign_mldsa44_detached_ctx", sn_crypto_pqsign_mldsa44_detached_ctx);
   V_FUNCTION("crypto_pqsign_mldsa44_verify_detached", sn_crypto_pqsign_mldsa44_verify_detached);
   V_FUNCTION("crypto_pqsign_mldsa44_verify_detached_ctx", sn_crypto_pqsign_mldsa44_verify_detached_ctx);
+  V_FUNCTION("crypto_pqsign_mldsa44_detached_ctx_async", sn_async_signature<sn_async_crypto_pqsign_mldsa44_detached_ctx>);
+  V_FUNCTION("crypto_pqsign_mldsa44_verify_detached_ctx_async", sn_async_signature<sn_async_crypto_pqsign_mldsa44_verify_detached_ctx>);
   V_UINT32("crypto_pqsign_mldsa44_BYTES", crypto_pqsign_mldsa44_BYTES);
   V_UINT32("crypto_pqsign_mldsa44_PUBLICKEYBYTES", crypto_pqsign_mldsa44_PUBLICKEYBYTES);
   V_UINT32("crypto_pqsign_mldsa44_SECRETKEYBYTES", crypto_pqsign_mldsa44_SECRETKEYBYTES);
@@ -4551,6 +4766,8 @@ sodium_native_exports(js_env_t *env, js_value_t *exports) {
   V_FUNCTION("crypto_pqsign_slhdsa_sha2128s_detached_ctx", sn_crypto_pqsign_slhdsa_sha2128s_detached_ctx);
   V_FUNCTION("crypto_pqsign_slhdsa_sha2128s_verify_detached", sn_crypto_pqsign_slhdsa_sha2128s_verify_detached);
   V_FUNCTION("crypto_pqsign_slhdsa_sha2128s_verify_detached_ctx", sn_crypto_pqsign_slhdsa_sha2128s_verify_detached_ctx);
+  V_FUNCTION("crypto_pqsign_slhdsa_sha2128s_detached_ctx_async", sn_async_signature<sn_async_crypto_pqsign_slhdsa_sha2128s_detached_ctx>);
+  V_FUNCTION("crypto_pqsign_slhdsa_sha2128s_verify_detached_ctx_async", sn_async_signature<sn_async_crypto_pqsign_slhdsa_sha2128s_verify_detached_ctx>);
   V_UINT32("crypto_pqsign_slhdsa_sha2128s_BYTES", crypto_pqsign_slhdsa_sha2128s_BYTES);
   V_UINT32("crypto_pqsign_slhdsa_sha2128s_PUBLICKEYBYTES", crypto_pqsign_slhdsa_sha2128s_PUBLICKEYBYTES);
   V_UINT32("crypto_pqsign_slhdsa_sha2128s_SECRETKEYBYTES", crypto_pqsign_slhdsa_sha2128s_SECRETKEYBYTES);
@@ -4792,6 +5009,8 @@ sodium_native_exports(js_env_t *env, js_value_t *exports) {
   V_FUNCTION("crypto_sign_open", sn_crypto_sign_open);
   V_FUNCTION("crypto_sign_detached", sn_crypto_sign_detached);
   V_FUNCTION_NOSCOPE("crypto_sign_verify_detached", sn_crypto_sign_verify_detached);
+  V_FUNCTION("crypto_sign_detached_async", sn_async_signature<sn_async_crypto_sign_detached>);
+  V_FUNCTION("crypto_sign_verify_detached_async", sn_async_signature<sn_async_crypto_sign_verify_detached>);
   V_FUNCTION("crypto_sign_ed25519_sk_to_pk", sn_crypto_sign_ed25519_sk_to_pk);
   V_FUNCTION("crypto_sign_ed25519_pk_to_curve25519", sn_crypto_sign_ed25519_pk_to_curve25519);
   V_FUNCTION("crypto_sign_ed25519_sk_to_curve25519", sn_crypto_sign_ed25519_sk_to_curve25519);
