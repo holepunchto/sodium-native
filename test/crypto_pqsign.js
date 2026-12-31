@@ -1,5 +1,7 @@
 const test = require('brittle')
+const { spawn } = require('child_process')
 const sodium = require('..')
+const { isBare } = require('which-runtime')
 
 for (const ns of ['crypto_pqsign_mldsa44', 'crypto_pqsign_slhdsa_sha2128s']) {
   const m = Buffer.from('Hello world')
@@ -132,7 +134,146 @@ for (const ns of ['crypto_pqsign_mldsa44', 'crypto_pqsign_slhdsa_sha2128s']) {
     t.exception.all(() => sodium[`${ns}_verify_detached_ctx`](sig, m, ctx, short))
     t.exception.all(() => sodium[`${ns}_verify_detached_ctx`](sig, m, long, pk), 'context too long')
   })
+
+  test(`${ns}_detached_async`, async function (t) {
+    const { pk, sk } = keypair()
+    const sig = alloc('BYTES')
+    const padded = Buffer.alloc(sig.byteLength + 2)
+    const short = Buffer.alloc(1)
+
+    t.is(await sodium[`${ns}_detached_async`](sig, m, sk), undefined, 'resolves with nothing')
+    t.ok(sodium[`${ns}_verify_detached`](sig, m, pk), 'signature verifies')
+    t.ok(sodium[`${ns}_verify_detached_ctx`](sig, m, null, pk), 'same as an empty context')
+
+    await sodium[`${ns}_detached_async`](padded.subarray(1, -1), m, sk)
+
+    t.ok(sodium[`${ns}_verify_detached`](padded.subarray(1, -1), m, pk), 'signs into a view')
+    t.is(padded[0] + padded[padded.byteLength - 1], 0, 'leaves the bytes around the view')
+
+    await sodium[`${ns}_detached_async`](sig, Buffer.alloc(0), sk)
+
+    t.ok(sodium[`${ns}_verify_detached`](sig, Buffer.alloc(0), pk), 'empty message verifies')
+
+    const err = await new Promise((resolve) => sodium[`${ns}_detached_async`](sig, m, sk, resolve))
+
+    t.is(err, null, 'callback gets no error')
+    t.ok(sodium[`${ns}_verify_detached`](sig, m, pk), 'callback form signs')
+
+    await t.exception.all(() => sodium[`${ns}_detached_async`](short, m, sk))
+    await t.exception.all(() => sodium[`${ns}_detached_async`](sig, m, short))
+    await t.exception.all(() => sodium[`${ns}_detached_async`](sig, null, sk))
+  })
+
+  test(`${ns}_detached_ctx_async`, async function (t) {
+    const { pk, sk } = keypair()
+    const sig = alloc('BYTES')
+    const short = Buffer.alloc(1)
+    const max = alloc('CONTEXTBYTES_MAX')
+
+    await sodium[`${ns}_detached_ctx_async`](sig, m, ctx, sk)
+
+    t.ok(sodium[`${ns}_verify_detached_ctx`](sig, m, ctx, pk), 'signature verifies')
+    t.absent(sodium[`${ns}_verify_detached`](sig, m, pk), 'context is used')
+
+    await sodium[`${ns}_detached_ctx_async`](sig, m, max, sk)
+
+    t.ok(sodium[`${ns}_verify_detached_ctx`](sig, m, max, pk), 'longest context verifies')
+
+    await sodium[`${ns}_detached_ctx_async`](sig, m, null, sk)
+
+    t.ok(sodium[`${ns}_verify_detached`](sig, m, pk), 'null context is no context')
+
+    const err = await new Promise((resolve) =>
+      sodium[`${ns}_detached_ctx_async`](sig, m, ctx, sk, resolve)
+    )
+
+    t.is(err, null, 'callback gets no error')
+    t.ok(sodium[`${ns}_verify_detached_ctx`](sig, m, ctx, pk), 'callback form signs')
+
+    await t.exception.all(() => sodium[`${ns}_detached_ctx_async`](short, m, ctx, sk))
+    await t.exception.all(() => sodium[`${ns}_detached_ctx_async`](sig, m, ctx, short))
+    await t.exception.all(() => sodium[`${ns}_detached_ctx_async`](sig, m, 'context', sk))
+    await t.exception.all(
+      () => sodium[`${ns}_detached_ctx_async`](sig, m, Buffer.alloc(max.byteLength + 1), sk),
+      'context too long'
+    )
+  })
+
+  test(`${ns}_verify_detached_async`, async function (t) {
+    const { pk, sk } = keypair()
+    const sig = alloc('BYTES')
+    const short = Buffer.alloc(1)
+
+    sodium[`${ns}_detached`](sig, m, sk)
+
+    t.is(await sodium[`${ns}_verify_detached_async`](sig, m, pk), true, 'signature verifies')
+    t.is(
+      await sodium[`${ns}_verify_detached_async`](sig, Buffer.from('Hello'), pk),
+      false,
+      'another message'
+    )
+
+    const result = await new Promise((resolve) =>
+      sodium[`${ns}_verify_detached_async`](sig, m, pk, (err, ok) => resolve([err, ok]))
+    )
+
+    t.alike(result, [null, true], 'callback gets the result')
+
+    pk[0] ^= 1
+    t.is(await sodium[`${ns}_verify_detached_async`](sig, m, pk), false, 'another public key')
+    pk[0] ^= 1
+
+    sig[0] ^= 1
+    t.is(await sodium[`${ns}_verify_detached_async`](sig, m, pk), false, 'tampered signature')
+
+    await t.exception.all(() => sodium[`${ns}_verify_detached_async`](short, m, pk))
+    await t.exception.all(() => sodium[`${ns}_verify_detached_async`](sig, m, short))
+    await t.exception.all(() => sodium[`${ns}_verify_detached_async`](sig, null, pk))
+  })
+
+  test(`${ns}_verify_detached_ctx_async`, async function (t) {
+    const { pk, sk } = keypair()
+    const sig = alloc('BYTES')
+    const short = Buffer.alloc(1)
+    const long = Buffer.alloc(sodium[`${ns}_CONTEXTBYTES_MAX`] + 1)
+    const verify = sodium[`${ns}_verify_detached_ctx_async`]
+
+    sodium[`${ns}_detached_ctx`](sig, m, ctx, sk)
+
+    t.is(await verify(sig, m, ctx, pk), true, 'signature verifies')
+    t.is(await verify(sig, m, Buffer.from('other'), pk), false, 'other context')
+    t.is(await verify(sig, m, null, pk), false, 'missing context')
+    t.is(await sodium[`${ns}_verify_detached_async`](sig, m, pk), false, 'no context')
+
+    const result = await new Promise((resolve) =>
+      verify(sig, m, ctx, pk, (err, ok) => resolve([err, ok]))
+    )
+
+    t.alike(result, [null, true], 'callback gets the result')
+
+    await t.exception.all(() => verify(short, m, ctx, pk))
+    await t.exception.all(() => verify(sig, m, ctx, short))
+    await t.exception.all(() => verify(sig, m, long, pk), 'context too long')
+  })
 }
+
+// A crash while the runtime exits is a fatal signal, so this needs its own process.
+test('async sign and verify - exit while jobs are running', function (t) {
+  t.plan(3)
+
+  const runtime = isBare ? global.Bare.argv[0] : process.execPath
+
+  const p = spawn(runtime, [require.resolve('./fixtures/sign_async_exit')])
+
+  let out = ''
+  p.stdout.on('data', (data) => (out += data))
+
+  p.on('exit', function (code, signal) {
+    t.is(code, 0, 'exits clean')
+    t.absent(signal, 'no fatal signal')
+    t.is(out, '', 'no callback runs')
+  })
+})
 
 test('crypto_pqsign_mldsa44 constants', function (t) {
   t.is(sodium.crypto_pqsign_mldsa44_BYTES, 2420)
